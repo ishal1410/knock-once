@@ -132,7 +132,7 @@ Linear mode scans a flat list. Row-column mode scans rows. A press on a row ente
 1. WHILE the Scan_Engine is scanning inside an entered Row, WHEN the Highlight has moved through every Item once and the dwell of the last Item has elapsed without a Press, THE Scan_Engine SHALL stop item scanning and resume row scanning.
 2. WHEN the Scan_Engine returns to row scanning, THE Scan_Engine SHALL Highlight the Row that was entered and increment `step` by one.
 3. WHEN the Scan_Engine returns to row scanning, THE Scan_Engine SHALL start the Dwell for that Row at the moment of return.
-4. IF a Press arrives within `refractoryMs` after the return, THEN THE Scan_Engine SHALL ignore it and keep the Highlight on the entered Row.
+4. IF a Press arrives within `refractoryMs` after the return, THEN THE Scan_Engine SHALL ignore it and keep the Highlight on the entered Row. To do this, THE Scan_Engine SHALL set `lastPressAt` to the moment of return, so the return opens a Refractory_Window and is held like a Press-set Highlight (Requirement 2.3).
 
 ### Requirement 8: Increment Step On Highlight Change
 

@@ -337,7 +337,9 @@ describe('scan-engine properties (tick advance)', () => {
         expect(activeId(nodes, result.state)).toBe(expectedNode.id);
         expect(result.state.lastStepAt).toBe(now);
         expect(result.state.step).toBe(before.step + 1);
-        expect(result.state.lastPressAt).toBe(before.lastPressAt);
+        // Returning from a row opens a refractory window at the return (Requirement 7.4).
+        const returned = state.path.length === 2 && expectedPath.length === 1;
+        expect(result.state.lastPressAt).toBe(returned ? now : before.lastPressAt);
         expect(state).toEqual(before);
       }),
       { numRuns: 100 },

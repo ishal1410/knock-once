@@ -61,7 +61,13 @@ export function reduce(
     if (cfg.refractoryMs > 0 && s.lastStepAt === s.lastPressAt && elapsed <= cfg.refractoryMs) {
       return { state: s, selected: null };
     }
-    return { state: moveTo(nodes, s, nextPath(nodes, cfg, s.path), e.now), selected: null };
+    const path = nextPath(nodes, cfg, s.path);
+    const moved = moveTo(nodes, s, path, e.now);
+    // Automatic return from a row opens a Refractory_Window at the return, like
+    // an accepted press does (Requirement 7.4). Through the hold above, the row
+    // then also stays highlighted past that window (Requirement 5.1).
+    if (s.path.length === 2 && path.length === 1) moved.lastPressAt = e.now;
+    return { state: moved, selected: null };
   }
 
   if (!acceptPress(cfg, s, e.now)) return { state: s, selected: null };
