@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Kit tests on save",
+      "trigger": "PostFileSave",
+      "description": "Run the test suite when a TypeScript file under kit/ or apps/ is saved.",
+      "matcher": "(^|.*[\\\\/])(kit|apps)[\\\\/](.*[\\\\/])?[^\\\\/]+\\.tsx?$",
+      "action": {
+        "type": "agent",
+        "prompt": "Run npx vitest --run. If any test fails, state the failing test or property name and its counterexample, then fix the code so all tests pass and run them again."
+      }
+    }
+  ]
+}
