@@ -313,8 +313,10 @@ describe('jack overlay and light wiring', () => {
     knock().run('light');
     for (const el of els) expect(el.hasAttribute('hidden')).toBe(false);
     expect(knock().active).toEqual(activeBefore);
-    // Row 0 spans the top of the canvas; the last cell sits at the right edge.
-    expect(app.rows[1].element.getAttribute('style')).toContain('width:800px');
+    // Row 0 spans the drawn pumpkin body: 0.72 of the 400 px bitmap, scaled 2x
+    // horizontally to the 800 px display, centred (Requirement 3.2).
+    expect(app.rows[1].element.getAttribute('style')).toContain('left:112px');
+    expect(app.rows[1].element.getAttribute('style')).toContain('width:576px');
     expect(app.rows[10].items[9].element.hasAttribute('hidden')).toBe(false);
   });
 

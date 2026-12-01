@@ -1,5 +1,17 @@
 export type Rect = { left: number; top: number; width: number; height: number };
 
+/** Fraction of the shorter canvas side taken by the square pumpkin body (room for the halo). */
+export const BODY_FRACTION = 0.72;
+
+/**
+ * The square pumpkin body (the cell grid) centred in a `width` x `height` area.
+ * The one geometry source for both drawing (canvas px) and overlays (CSS px).
+ */
+export function pumpkinBody(width: number, height: number): Rect {
+  const size = Math.min(width, height) * BODY_FRACTION;
+  return { left: (width - size) / 2, top: (height - size) / 2, width: size, height: size };
+}
+
 /** Rect of cell (r, c) within `canvasRect`, for a gridSize x gridSize grid. At least 1 px wide and tall. */
 export function cellRect(canvasRect: Rect, gridSize: number, r: number, c: number): Rect {
   const cellW = canvasRect.width / gridSize;

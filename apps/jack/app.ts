@@ -12,7 +12,7 @@ import {
 } from './carve.ts';
 import type { CarveState } from './carve.ts';
 import { EYES_STENCIL, GRID_SIZE, MOUTH_STENCIL, cellKey, cellLabel } from './grid.ts';
-import { cellRect, rowRect } from './overlay.ts';
+import { cellRect, pumpkinBody, rowRect } from './overlay.ts';
 import type { Rect } from './overlay.ts';
 import { drawPumpkin } from './render.ts';
 import type { DrawTarget } from './render.ts';
@@ -21,6 +21,9 @@ export const SAVE_FAILED_TEXT = 'Could not save the pumpkin';
 export const TOOLS_ROW_ID = 'tools';
 
 export type CanvasLike = {
+  /** Bitmap size in canvas px. */
+  width?: number;
+  height?: number;
   getContext?: (kind: '2d') => unknown;
   toBlob?: (callback: (blob: Blob | null) => void, type?: string) => void;
   getBoundingClientRect?: () => Rect | { left: number; top: number; width: number; height: number };
@@ -74,6 +77,19 @@ function rectOf(el: unknown): Rect | null {
   }
 }
 
+/** Canvas bitmap size in canvas px, from the canvas or its 2d context; null if unknown. */
+function canvasPx(canvas: CanvasLike, ctx: DrawTarget | null, key: 'width' | 'height'): number | null {
+  for (const src of [canvas, ctx?.canvas]) {
+    try {
+      const v = (src as { width?: unknown; height?: unknown } | undefined)?.[key];
+      if (typeof v === 'number' && v > 0) return v;
+    } catch {
+      // guarded stand-ins may throw on unknown members
+    }
+  }
+  return null;
+}
+
 function px(n: number): string {
   return `${Math.round(n * 100) / 100}px`;
 }
@@ -121,11 +137,18 @@ export function mountJack(deps: JackDeps): Jack {
       return;
     }
     const origin = rectOf(overlay) ?? { left: 0, top: 0, width: 0, height: 0 };
+    // Same body geometry the renderer draws with (in canvas px), scaled to the
+    // canvas display size in CSS px (Requirement 3.1).
+    const pxW = canvasPx(canvas, ctx, 'width') ?? cr.width;
+    const pxH = canvasPx(canvas, ctx, 'height') ?? cr.height;
+    const body = pumpkinBody(pxW, pxH);
+    const sx = cr.width / pxW;
+    const sy = cr.height / pxH;
     const rel: Rect = {
-      left: cr.left - origin.left,
-      top: cr.top - origin.top,
-      width: cr.width,
-      height: cr.height,
+      left: cr.left - origin.left + body.left * sx,
+      top: cr.top - origin.top + body.top * sy,
+      width: body.width * sx,
+      height: body.height * sy,
     };
     for (const g of gridRows) {
       const rr = rowRect(rel, GRID_SIZE, g.r);

@@ -1,5 +1,6 @@
 import { GRID_SIZE, parseCellKey } from './grid.ts';
 import type { CarveState } from './carve.ts';
+import { pumpkinBody } from './overlay.ts';
 
 /** Write-only drawing surface; nothing is ever read back from it except canvas size. */
 export type DrawTarget = Pick<CanvasRenderingContext2D, 'fillRect' | 'clearRect' | 'save' | 'restore'> & {
@@ -27,9 +28,10 @@ export function drawPumpkin(ctx: DrawTarget, state: Pick<CarveState, 'carved' | 
   const h = ctx.canvas.height;
 
   // Square pumpkin body centred on the canvas, leaving room for the halo.
-  const size = Math.min(w, h) * 0.72;
-  const left = (w - size) / 2;
-  const top = (h - size) / 2;
+  const body = pumpkinBody(w, h);
+  const size = body.width;
+  const left = body.left;
+  const top = body.top;
   const cell = size / GRID_SIZE;
 
   ctx.save();
