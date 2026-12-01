@@ -53,14 +53,11 @@ export function reduce(
   if (nodes.length === 0) return { state: s, selected: null };
 
   if (e.type === 'tick') {
-    // A highlight that a press just moved must outlast the refractory window,
-    // otherwise the next press cannot land on it (Requirements 2.2, 5.1).
-    const elapsed = e.now - s.lastStepAt;
-    if (elapsed < cfg.dwellMs) return { state: s, selected: null };
-    // A tick at the exact end of the window must not beat a press at that instant.
-    if (cfg.refractoryMs > 0 && s.lastStepAt === s.lastPressAt && elapsed <= cfg.refractoryMs) {
-      return { state: s, selected: null };
-    }
+    // A highlight set by an accepted press (or by the automatic row return) stays
+    // for refractoryMs + dwellMs, so after the refractory window it still accepts
+    // a press for a full dwellMs (Requirements 2.3, 5.1).
+    const hold = s.lastStepAt === s.lastPressAt ? cfg.refractoryMs + cfg.dwellMs : cfg.dwellMs;
+    if (e.now - s.lastStepAt < hold) return { state: s, selected: null };
     const path = nextPath(nodes, cfg, s.path);
     const moved = moveTo(nodes, s, path, e.now);
     // Automatic return from a row opens a Refractory_Window at the return, like

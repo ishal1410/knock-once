@@ -28,14 +28,11 @@ export const rowTree: fc.Arbitrary<ScanNode[]> = fc
   );
 
 /**
- * Smallest time after lastStepAt at which a tick is guaranteed to advance.
- * A highlight set by an accepted press also outlasts the refractory window
- * (Requirements 2.3, 5.1).
+ * Smallest time after lastStepAt at which a tick advances. A highlight set by
+ * an accepted press stays for refractoryMs + dwellMs (Requirements 2.3, 5.1).
  */
 const holdMs = (cfg: ScanConfig, s: ScanState): number =>
-  cfg.refractoryMs > 0 && s.lastStepAt === s.lastPressAt
-    ? Math.max(cfg.dwellMs, cfg.refractoryMs + 1)
-    : cfg.dwellMs;
+  s.lastStepAt === s.lastPressAt ? cfg.refractoryMs + cfg.dwellMs : cfg.dwellMs;
 /** Either kind of node list. */
 export const scanNode: fc.Arbitrary<ScanNode[]> = fc.oneof(flatNodes, rowTree);
 
@@ -718,13 +715,16 @@ describe('scan-engine unit tests', () => {
     expect(activeId(nodes, s)).toBe('a');
     expect(s.step).toBe(3);
 
-    expect(step('tick', 400)).toBeNull();
+    // A press-set highlight stays for refractoryMs + dwellMs (Requirement 2.3).
+    expect(step('tick', 449)).toBeNull();
+    expect(activeId(nodes, s)).toBe('a');
+    expect(step('tick', 450)).toBeNull();
     expect(activeId(nodes, s)).toBe('b');
-    expect(step('tick', 500)).toBeNull();
+    expect(step('tick', 550)).toBeNull();
     expect(activeId(nodes, s)).toBe('c');
 
     // A full item cycle without a press returns to the row.
-    expect(step('tick', 600)).toBeNull();
+    expect(step('tick', 650)).toBeNull();
     expect(s.path).toEqual([0]);
     expect(activeId(nodes, s)).toBe('r0');
     expect(s.step).toBe(6);
