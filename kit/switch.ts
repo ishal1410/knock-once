@@ -16,7 +16,8 @@ const SWITCH_KEYS = new Set([' ', 'Space', 'Enter']);
 export function bindSwitch(
   target: SwitchTarget,
   onPress: (p: Press) => void,
-  clock: () => number = Date.now
+  // Monotonic: a system clock change must not freeze presses.
+  clock: () => number = () => performance.now()
 ): () => void {
   const listener = (e: KeyLike): void => {
     if (!SWITCH_KEYS.has(e.key)) return;

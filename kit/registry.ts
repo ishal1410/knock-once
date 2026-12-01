@@ -45,7 +45,8 @@ export function mountScanner(opts: MountOptions): Scanner {
   if (current) current.destroy();
 
   const win: any = opts.windowTarget ?? window;
-  const clock = opts.clock ?? Date.now;
+  // Monotonic: a system clock change must not freeze the highlight or presses.
+  const clock = opts.clock ?? (() => performance.now());
   const startInterval = opts.setIntervalFn ?? ((h: () => void, ms: number) => setInterval(h, ms));
   const stopInterval = opts.clearIntervalFn ?? ((id: any) => clearInterval(id));
 
