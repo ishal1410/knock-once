@@ -1,0 +1,284 @@
+// DOM wiring for JACK. CarveState lives in a closure; render projects it to the canvas and DOM.
+import { mountScanner } from '../../kit/registry.ts';
+import type { ScanAction, ScanRow, Scanner } from '../../kit/registry.ts';
+import {
+  applyStencil,
+  carveCell,
+  initCarveState,
+  toggleLit,
+  toggleMode,
+  toSnapshot,
+  undo,
+} from './carve.ts';
+import type { CarveState } from './carve.ts';
+import { EYES_STENCIL, GRID_SIZE, MOUTH_STENCIL, cellKey, cellLabel } from './grid.ts';
+import { cellRect, rowRect } from './overlay.ts';
+import type { Rect } from './overlay.ts';
+import { drawPumpkin } from './render.ts';
+import type { DrawTarget } from './render.ts';
+
+export const SAVE_FAILED_TEXT = 'Could not save the pumpkin';
+export const TOOLS_ROW_ID = 'tools';
+
+export type CanvasLike = {
+  getContext?: (kind: '2d') => unknown;
+  toBlob?: (callback: (blob: Blob | null) => void, type?: string) => void;
+  getBoundingClientRect?: () => Rect | { left: number; top: number; width: number; height: number };
+};
+
+export type AnchorLike = { href: string; download: string; click: () => void };
+
+export type UrlLike = {
+  createObjectURL: (blob: Blob) => string;
+  revokeObjectURL: (url: string) => void;
+};
+
+export type JackDeps = {
+  document: Document;
+  url: UrlLike;
+  /** Defaults to the element with id "pumpkin". */
+  canvas?: CanvasLike;
+  /** Defaults to the element with id "tools". */
+  tools?: HTMLElement;
+  /** Defaults to the element with id "overlay". */
+  overlay?: HTMLElement;
+  /** Defaults to the element with id "status". */
+  status?: HTMLElement;
+  /** Defaults to document.createElement('a'). */
+  createAnchor?: () => AnchorLike;
+};
+
+export type Jack = {
+  scanner: Scanner;
+  rows: ScanRow[];
+};
+
+function byId(doc: Document, id: string): HTMLElement {
+  const el = doc.querySelector(`[id="${id}"]`) as HTMLElement | null;
+  if (!el) throw new Error(`jack: missing element #${id}`);
+  return el;
+}
+
+function modeText(state: CarveState): string {
+  return state.mode === 'carve' ? 'Mode: Carve' : 'Mode: Uncarve';
+}
+
+function rectOf(el: unknown): Rect | null {
+  try {
+    const fn = (el as { getBoundingClientRect?: unknown }).getBoundingClientRect;
+    if (typeof fn !== 'function') return null;
+    const r = fn.call(el) as Rect;
+    return { left: r.left, top: r.top, width: r.width, height: r.height };
+  } catch {
+    return null;
+  }
+}
+
+function px(n: number): string {
+  return `${Math.round(n * 100) / 100}px`;
+}
+
+function place(el: HTMLElement, r: Rect): void {
+  el.removeAttribute('hidden');
+  el.setAttribute(
+    'style',
+    `left:${px(r.left)};top:${px(r.top)};width:${px(r.width)};height:${px(r.height)};`,
+  );
+}
+
+function hide(el: HTMLElement): void {
+  el.setAttribute('hidden', '');
+  el.setAttribute('style', 'display:none;');
+}
+
+export function mountJack(deps: JackDeps): Jack {
+  const doc = deps.document;
+  const canvas: CanvasLike = deps.canvas ?? (byId(doc, 'pumpkin') as unknown as CanvasLike);
+  const tools = deps.tools ?? byId(doc, 'tools');
+  const overlay = deps.overlay ?? byId(doc, 'overlay');
+  const status = deps.status ?? byId(doc, 'status');
+
+  let ctx: DrawTarget | null = null;
+  try {
+    ctx = (canvas.getContext?.('2d') as DrawTarget | null | undefined) ?? null;
+  } catch {
+    ctx = null;
+  }
+
+  let state: CarveState = initCarveState();
+
+  type GridRow = { row: ScanRow; r: number; cells: { el: HTMLElement; c: number }[] };
+  const gridRows: GridRow[] = [];
+  let modeAction: ScanAction | null = null;
+
+  function layoutOverlays(): void {
+    const cr = rectOf(canvas);
+    if (!cr || !(cr.width > 0) || !(cr.height > 0)) {
+      for (const g of gridRows) {
+        hide(g.row.element);
+        for (const cell of g.cells) hide(cell.el);
+      }
+      return;
+    }
+    const origin = rectOf(overlay) ?? { left: 0, top: 0, width: 0, height: 0 };
+    const rel: Rect = {
+      left: cr.left - origin.left,
+      top: cr.top - origin.top,
+      width: cr.width,
+      height: cr.height,
+    };
+    for (const g of gridRows) {
+      const rr = rowRect(rel, GRID_SIZE, g.r);
+      place(g.row.element, rr);
+      for (const cell of g.cells) {
+        const cellBox = cellRect(rel, GRID_SIZE, g.r, cell.c);
+        place(cell.el, {
+          left: cellBox.left - rr.left,
+          top: cellBox.top - rr.top,
+          width: cellBox.width,
+          height: cellBox.height,
+        });
+      }
+    }
+  }
+
+  function render(): void {
+    if (ctx) drawPumpkin(ctx, state);
+    if (modeAction) {
+      const text = modeText(state);
+      modeAction.label = text;
+      modeAction.element.textContent = text;
+    }
+    layoutOverlays();
+  }
+
+  function makeAction(
+    id: string,
+    label: string,
+    run: () => void,
+    parent: HTMLElement,
+  ): ScanAction {
+    const element = doc.createElement('div');
+    element.textContent = label;
+    parent.appendChild(element);
+    return { id, label, element, run };
+  }
+
+  function apply(next: (s: CarveState) => CarveState): () => void {
+    return () => {
+      state = next(state);
+      render();
+    };
+  }
+
+  function makeAnchor(): AnchorLike {
+    return deps.createAnchor ? deps.createAnchor() : (doc.createElement('a') as unknown as AnchorLike);
+  }
+
+  function setStatus(text: string): void {
+    status.textContent = text;
+  }
+
+  function save(): void {
+    let done = false;
+    const fail = (): void => setStatus(SAVE_FAILED_TEXT);
+    const onBlob = (blob: Blob | null): void => {
+      if (done) return;
+      done = true;
+      if (blob === null || blob === undefined) {
+        fail();
+        return;
+      }
+      let url: string;
+      try {
+        url = deps.url.createObjectURL(blob);
+      } catch {
+        fail();
+        return;
+      }
+      try {
+        const a = makeAnchor();
+        a.href = url;
+        a.download = 'jack.png';
+        a.click();
+        setStatus('');
+      } catch {
+        fail();
+      } finally {
+        try {
+          deps.url.revokeObjectURL(url);
+        } catch {
+          // nothing to do: the download already happened or failed.
+        }
+      }
+    };
+    if (typeof canvas.toBlob !== 'function') {
+      fail();
+      return;
+    }
+    try {
+      canvas.toBlob(onBlob, 'image/png');
+    } catch {
+      if (!done) {
+        done = true;
+        fail();
+      }
+    }
+  }
+
+  const rows: ScanRow[] = [];
+
+  const toolsRow: ScanRow = { id: TOOLS_ROW_ID, element: tools, items: [] };
+  const toolDefs: { id: string; label: string; run: () => void }[] = [
+    { id: 'stencil-eyes', label: 'Eyes', run: apply((s) => applyStencil(s, EYES_STENCIL)) },
+    { id: 'stencil-mouth', label: 'Mouth', run: apply((s) => applyStencil(s, MOUTH_STENCIL)) },
+    { id: 'mode-toggle', label: modeText(state), run: apply(toggleMode) },
+    { id: 'undo', label: 'Undo', run: apply(undo) },
+    { id: 'light', label: 'Light', run: apply(toggleLit) },
+    { id: 'save', label: 'Save', run: save },
+  ];
+  for (const t of toolDefs) {
+    const action = makeAction(t.id, t.label, t.run, tools);
+    if (t.id === 'mode-toggle') modeAction = action;
+    toolsRow.items.push(action);
+  }
+  rows.push(toolsRow);
+
+  for (let r = 0; r < GRID_SIZE; r++) {
+    const element = doc.createElement('div');
+    overlay.appendChild(element);
+    const row: ScanRow = { id: `grid-${r}`, element, items: [] };
+    const grid: GridRow = { row, r, cells: [] };
+    for (let c = 0; c < GRID_SIZE; c++) {
+      const key = cellKey(r, c);
+      const action = makeAction(
+        `cell-${r}-${c}`,
+        cellLabel(r, c),
+        apply((s) => carveCell(s, key)),
+        element,
+      );
+      row.items.push(action);
+      grid.cells.push({ el: action.element, c });
+    }
+    gridRows.push(grid);
+    rows.push(row);
+  }
+
+  render();
+
+  // Realign overlays when the canvas is resized (no timers, no animation frames).
+  const RO = (globalThis as { ResizeObserver?: new (cb: () => void) => { observe(el: unknown): void } })
+    .ResizeObserver;
+  if (typeof RO === 'function' && typeof (canvas as { nodeType?: unknown }).nodeType === 'number') {
+    new RO(() => layoutOverlays()).observe(canvas);
+  }
+
+  const scanner = mountScanner({
+    mode: 'row-column',
+    rows,
+    screen: 'jack',
+    snapshot: () => toSnapshot(state),
+  });
+
+  return { scanner, rows };
+}

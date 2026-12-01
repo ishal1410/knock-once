@@ -1,0 +1,59 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+
+const html = readFileSync(fileURLToPath(new URL('./index.html', import.meta.url)), 'utf8');
+const css = (/<style[^>]*>([\s\S]*?)<\/style>/.exec(html)?.[1] ?? '').replace(/\/\*[\s\S]*?\*\//g, '');
+
+function ruleBody(selector: string): string {
+  for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const sels = m[1].split(',').map((s) => s.trim().replace(/\s+/g, ' '));
+    if (sels.includes(selector)) return m[2];
+  }
+  return '';
+}
+
+function px(selector: string, prop: string): number {
+  const m = new RegExp(`(?:^|[;\\s])${prop}\\s*:\\s*(?:\\w+\\s+)?([\\d.]+)px`).exec(ruleBody(selector));
+  return m ? Number(m[1]) : Number.NaN;
+}
+
+function luminance(hex: string): number {
+  const v = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+}
+
+describe('jack stylesheet', () => {
+  // Requirement 12.2
+  it('tool labels are at least 32px', () => {
+    expect(px('#tools [data-scan-action]', 'font-size')).toBeGreaterThanOrEqual(32);
+  });
+
+  // Requirement 12.2
+  it('status text is at least 32px', () => {
+    expect(px('#status', 'font-size')).toBeGreaterThanOrEqual(32);
+  });
+
+  // Requirement 12.3
+  it('active highlight outline is at least 6px', () => {
+    expect(px('[data-scan-active="true"]', 'outline')).toBeGreaterThanOrEqual(6);
+  });
+
+  // Requirement 12.4
+  it('page background is near-black', () => {
+    const m = /background\s*:\s*(#[0-9a-fA-F]{6})/.exec(ruleBody('html') || ruleBody('body'));
+    expect(m).not.toBeNull();
+    expect(luminance(m![1])).toBeLessThanOrEqual(0.05);
+  });
+
+  // Requirement 12.7
+  it('contains no Ouija-style wording', () => {
+    const text = html.toLowerCase();
+    for (const word of ['ouija', 'spirit board', 'planchette', 'talking board']) {
+      expect(text).not.toContain(word);
+    }
+  });
+});

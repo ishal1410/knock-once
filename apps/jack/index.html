@@ -4,9 +4,131 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Jack - KNOCK ONCE</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #0a0608;
+        color: #fff4e0;
+        font-family: system-ui, sans-serif;
+      }
+      #app {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        overflow: hidden;
+        padding: 8px 12px;
+        gap: 8px;
+      }
+      /* Tools_Row: large glowing-orange labels on near-black. */
+      #tools {
+        flex: 0 0 96px;
+        display: flex;
+        gap: 12px;
+        padding: 6px;
+        border: 3px solid transparent;
+        border-radius: 12px;
+      }
+      #tools [data-scan-action] {
+        flex: 1 1 0;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 36px;
+        line-height: 1;
+        font-weight: 700;
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        padding: 0 8px;
+        background: #1c0f05;
+        color: #ffb347;
+        border: 3px solid #ff7a00;
+        border-radius: 12px;
+        text-shadow: 0 0 10px #ff7a00;
+      }
+      /* Stage: fills the height below the Tools_Row and status. */
+      #stage {
+        position: relative;
+        flex: 1 1 0;
+        min-height: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      #pumpkin {
+        display: block;
+        height: 100%;
+        max-width: 100%;
+        aspect-ratio: 1 / 1;
+        background: #0a0608;
+      }
+      /* Overlay layer: positioned over the canvas by script, never intercepts anything. */
+      #overlay {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: transparent;
+      }
+      #overlay [data-scan-group],
+      #overlay [data-scan-action] {
+        position: absolute;
+        background: transparent;
+        border: 0;
+        margin: 0;
+        padding: 0;
+        color: transparent;
+        font-size: 0;
+        overflow: hidden;
+      }
+      #status {
+        flex: 0 0 44px;
+        display: flex;
+        align-items: center;
+        font-size: 32px;
+        line-height: 1;
+        padding: 0 12px;
+        color: #ffe9c2;
+        background: #0a0608;
+        overflow: hidden;
+        white-space: nowrap;
+      }
+      /* Active highlight: bright candle-glow yellow-orange (hsl 45, 100%, 60%). */
+      [data-scan-active="true"] {
+        outline: 8px solid #ffcc33;
+        outline-offset: -4px;
+        box-shadow: 0 0 24px 6px #ffcc33;
+      }
+      #tools [data-scan-action][data-scan-active="true"] {
+        background: #ffcc33;
+        color: #000;
+        text-shadow: none;
+        border-color: #fff4e0;
+      }
+      #tools[data-scan-active="true"] {
+        border-color: #ffcc33;
+      }
+      #overlay [data-scan-group][data-scan-active="true"],
+      #overlay [data-scan-action][data-scan-active="true"] {
+        background: rgba(255, 204, 51, 0.35);
+      }
+    </style>
   </head>
   <body>
-    <main id="app"></main>
+    <main id="app">
+      <div id="tools"></div>
+      <div id="stage">
+        <canvas id="pumpkin" width="800" height="800"></canvas>
+        <div id="overlay"></div>
+      </div>
+      <div id="status" role="status" aria-live="polite"></div>
+    </main>
     <script type="module" src="./main.ts"></script>
   </body>
 </html>

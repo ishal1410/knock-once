@@ -1,4 +1,6 @@
-const app = document.getElementById('app');
-if (app) app.innerHTML = '<h1>Jack</h1>';
+import { mountJack } from './app.ts';
+import type { CanvasLike } from './app.ts';
 
-export {};
+const canvas = document.getElementById('pumpkin') as unknown as CanvasLike | null;
+
+mountJack({ document, url: URL, ...(canvas ? { canvas } : {}) });

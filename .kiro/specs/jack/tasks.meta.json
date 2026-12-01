@@ -1,0 +1,407 @@
+{
+  "pbtResults": {
+    "1.7 Write the undo round-trip property test in `apps/jack/carve.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796114385334
+    }
+  },
+  "executionHistory": {
+    "1.1 Create `apps/jack/grid.ts`": [
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796113965143
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796113975224
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114023832
+      }
+    ],
+    "1.2 Create `apps/jack/carve.ts`": [
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796113965302
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114029724
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114099732
+      }
+    ],
+    "1.3 Write unit tests for `grid.ts` in `apps/jack/grid.test.ts`": [
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796113965444
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114029880
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114100533
+      }
+    ],
+    "1.4 Write property tests for carve and uncarve in `apps/jack/carve.test.ts`": [
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796113965558
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114105091
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114180086
+      }
+    ],
+    "1.5 Write property tests for invalid keys and stencils in `apps/jack/carve.test.ts`": [
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796113965673
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114184887
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114261044
+      }
+    ],
+    "1.6 Write property tests for mode, light, and undo in `apps/jack/carve.test.ts`": [
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796113965795
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114264101
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114340286
+      }
+    ],
+    "1.7 Write the undo round-trip property test in `apps/jack/carve.test.ts`": [
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796113965912
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114342940
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114392317
+      }
+    ],
+    "1.8 Write property tests for snapshot in `apps/jack/carve.test.ts`": [
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796113966026
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114394382
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114447353
+      }
+    ],
+    "2.1 Create `apps/jack/overlay.ts`": [
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796113966136
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796113975457
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114024631
+      }
+    ],
+    "2.2 Write unit tests for `overlay.ts` in `apps/jack/overlay.test.ts`": [
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796113966247
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114030205
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114101297
+      }
+    ],
+    "2.3 Create `apps/jack/render.ts`": [
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796113966398
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796113976198
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114025420
+      }
+    ],
+    "2.4 Write unit tests for `render.ts` in `apps/jack/render.test.ts`": [
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796113966516
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114031020
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114102320
+      }
+    ],
+    "3.1 Rewrite `apps/jack/index.html`": [
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796113966637
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796113976740
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114026023
+      }
+    ],
+    "3.2 Create `apps/jack/app.ts` with `mountJack(deps)`": [
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796113966753
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114106040
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114180869
+      }
+    ],
+    "3.3 Replace `apps/jack/main.ts` with the thin entry point": [
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796113966869
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114185073
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114261825
+      }
+    ],
+    "4.1 Write structure and API unit tests in `apps/jack/app.test.ts`": [
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796113966993
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114185225
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114260089
+      }
+    ],
+    "4.2 Write the run-equals-press property test in `apps/jack/app.test.ts`": [
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796113967107
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114264935
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114340640
+      }
+    ],
+    "4.3 Write save-flow tests in `apps/jack/app.test.ts`": [
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796113967229
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114343889
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114391461
+      }
+    ],
+    "4.4 Write overlay and light wiring tests in `apps/jack/app.test.ts`": [
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796113967356
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114395300
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114446312
+      }
+    ],
+    "4.5 Write a stylesheet check in `apps/jack/style.test.ts`": [
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796113967507
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114031756
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114103044
+      }
+    ],
+    "5. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796113967627
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114449554
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114496105
+      }
+    ],
+    "6. Final verification and commit": [
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796113967758
+      },
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114498239
+      }
+    ],
+    "2. Overlay geometry and canvas rendering": [
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114102420
+      }
+    ],
+    "3. Markup, styling, and app wiring": [
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114261935
+      }
+    ],
+    "4. Wiring tests": [
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114446444
+      }
+    ],
+    "1. Pure grid and carve-state modules": [
+      {
+        "executionId": "073619de-64cc-4e16-bd41-8b172ec0b157",
+        "chatSessionId": "sess_55bc9a46-723f-4862-8644-badca543c526",
+        "timestamp": 1796114447546
+      }
+    ]
+  }
+}
