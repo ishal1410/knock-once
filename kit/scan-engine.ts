@@ -53,7 +53,14 @@ export function reduce(
   if (nodes.length === 0) return { state: s, selected: null };
 
   if (e.type === 'tick') {
-    if (e.now - s.lastStepAt < cfg.dwellMs) return { state: s, selected: null };
+    // A highlight that a press just moved must outlast the refractory window,
+    // otherwise the next press cannot land on it (Requirements 2.2, 5.1).
+    const elapsed = e.now - s.lastStepAt;
+    if (elapsed < cfg.dwellMs) return { state: s, selected: null };
+    // A tick at the exact end of the window must not beat a press at that instant.
+    if (cfg.refractoryMs > 0 && s.lastStepAt === s.lastPressAt && elapsed <= cfg.refractoryMs) {
+      return { state: s, selected: null };
+    }
     return { state: moveTo(nodes, s, nextPath(nodes, cfg, s.path), e.now), selected: null };
   }
 

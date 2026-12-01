@@ -76,7 +76,8 @@ Linear mode scans a flat list. Row-column mode scans rows. A press on a row ente
 #### Acceptance Criteria
 
 1. WHILE fewer than `dwellMs` milliseconds have elapsed since `lastStepAt`, THE Scan_Engine SHALL keep the Highlight and leave `lastStepAt` unchanged, regardless of the number of tick events received.
-2. WHEN a tick arrives and at least `dwellMs` milliseconds have elapsed since `lastStepAt`, THE Scan_Engine SHALL advance the Highlight to the next node in scan order, set `lastStepAt` to `now`, and increment `step` by exactly one.
+2. WHEN a tick arrives and at least `dwellMs` milliseconds have elapsed since `lastStepAt`, and the Highlight was not set by an accepted Press whose Refractory_Window is still running (see criterion 3), THE Scan_Engine SHALL advance the Highlight to the next node in scan order, set `lastStepAt` to `now`, and increment `step` by exactly one.
+3. WHERE `refractoryMs` is greater than 0 and the Highlight was set by an accepted Press (`lastStepAt` equals `lastPressAt`), THE Scan_Engine SHALL keep that Highlight until more than `refractoryMs` milliseconds have elapsed since `lastStepAt`, even when `dwellMs` is smaller, so that a Press can land on it (Requirement 5.1).
 
 ### Requirement 3: Ignore Refractory Presses
 

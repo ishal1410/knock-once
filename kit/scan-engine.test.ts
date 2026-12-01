@@ -27,6 +27,15 @@ export const rowTree: fc.Arbitrary<ScanNode[]> = fc
     })),
   );
 
+/**
+ * Smallest time after lastStepAt at which a tick is guaranteed to advance.
+ * A highlight set by an accepted press also outlasts the refractory window
+ * (Requirements 2.3, 5.1).
+ */
+const holdMs = (cfg: ScanConfig, s: ScanState): number =>
+  cfg.refractoryMs > 0 && s.lastStepAt === s.lastPressAt
+    ? Math.max(cfg.dwellMs, cfg.refractoryMs + 1)
+    : cfg.dwellMs;
 /** Either kind of node list. */
 export const scanNode: fc.Arbitrary<ScanNode[]> = fc.oneof(flatNodes, rowTree);
 
@@ -305,7 +314,7 @@ describe('scan-engine properties (tick advance)', () => {
     const elapsed = fc.oneof(fc.constant(0), fc.constant(1), fc.integer({ min: 0, max: 5000 }));
     fc.assert(
       fc.property(hasMovableOrder, elapsed, ({ nodes, cfg, state }, extra) => {
-        const now = state.lastStepAt + cfg.dwellMs + extra;
+        const now = state.lastStepAt + holdMs(cfg, state) + extra;
         const before = structuredClone(state);
 
         // Independent computation of the next node in scan order.
@@ -476,7 +485,7 @@ describe('scan-engine properties (missed dwell in row)', () => {
     const elapsed = fc.oneof(fc.constant(0), fc.constant(1), fc.integer({ min: 0, max: 5000 }));
     fc.assert(
       fc.property(notLastItem, elapsed, ({ nodes, cfg, state }, extra) => {
-        const now = state.lastStepAt + cfg.dwellMs + extra;
+        const now = state.lastStepAt + holdMs(cfg, state) + extra;
         const result = reduce(nodes, cfg, state, { type: 'tick', now });
         expect(result.selected).toBeNull();
         expect(result.state.path).toEqual([state.path[0], state.path[1] + 1]);
@@ -501,7 +510,7 @@ describe('scan-engine properties (missed press cycle)', () => {
         let current = state;
         let now = state.lastStepAt;
         for (let i = 1; i <= n * cycles; i++) {
-          now += cfg.dwellMs + extra;
+          now += holdMs(cfg, current) + extra;
           const result = reduce(nodes, cfg, current, { type: 'tick', now });
           expect(result.selected).toBeNull();
           current = result.state;
@@ -545,7 +554,7 @@ describe('scan-engine properties (full item cycle)', () => {
           let current = start;
           let now = enteredAt;
           for (let i = 1; i <= k; i++) {
-            now += cfg.dwellMs + extras[i % extras.length];
+            now += holdMs(cfg, current) + extras[i % extras.length];
             const prev = current;
             const result = reduce(nodes, cfg, current, { type: 'tick', now });
             expect(result.selected).toBeNull();
