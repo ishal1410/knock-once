@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moonlight Manor Halloween Party</title>
+<style>
+  :root {
+    --bg: #0d0a14;
+    --panel: #1a1426;
+    --panel-2: #241a35;
+    --text: #efe8f7;
+    --muted: #a99bc0;
+    --orange: #ff7a18;
+    --purple: #8b5cf6;
+    --pink: #ff4d8d;
+    --radius: 14px;
+    --shadow: 0 18px 40px rgba(0, 0, 0, .55);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(circle at 80% -10%, rgba(139, 92, 246, .25), transparent 45%),
+      radial-gradient(circle at 10% 0%, rgba(255, 122, 24, .15), transparent 40%),
+      var(--bg);
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+  a { color: inherit; text-decoration: none; }
+  :focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+
+  /* ---------- Header ---------- */
+  header.site {
+    position: sticky; top: 0; z-index: 50;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 24px; padding: 0 clamp(16px, 4vw, 48px); height: 72px;
+    background: rgba(13, 10, 20, .85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255, 255, 255, .08);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.2rem; letter-spacing: .02em; }
+  .brand .pumpkin { font-size: 1.7rem; filter: drop-shadow(0 0 10px rgba(255, 122, 24, .7)); }
+  .brand span em { font-style: normal; color: var(--orange); }
+
+  nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; }
+  nav li { position: relative; }
+  nav .top {
+    display: flex; align-items: center; gap: 6px;
+    padding: 10px 16px; border-radius: 999px;
+    color: var(--text); background: none; border: 0;
+    font: inherit; font-weight: 600; cursor: pointer;
+    transition: background .2s, color .2s;
+  }
+  nav .top:hover, nav li:focus-within > .top, nav li.open > .top { background: var(--panel-2); color: var(--orange); }
+  .caret { width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .2s; }
+  nav li:hover .caret, nav li:focus-within .caret, nav li.open .caret { transform: rotate(225deg) translate(-2px, -1px); }
+
+  .submenu {
+    position: absolute; top: 100%; left: 0; min-width: 230px;
+    padding: 8px; margin-top: 6px;
+    background: var(--panel); border: 1px solid rgba(255, 255, 255, .1);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    opacity: 0; visibility: hidden; transform: translateY(8px);
+    transition: opacity .18s, transform .18s, visibility 0s .18s;
+  }
+  /* invisible bridge so the pointer can cross the gap without closing the menu */
+  .submenu::before { content: ""; position: absolute; left: 0; right: 0; top: -10px; height: 10px; }
+  nav li:hover > .submenu, nav li:focus-within > .submenu, nav li.open > .submenu {
+    opacity: 1; visibility: visible; transform: none; transition-delay: 0s;
+  }
+  .submenu a { display: flex; flex-direction: column; padding: 10px 12px; border-radius: 10px; transition: background .15s; }
+  .submenu a small { color: var(--muted); font-size: .78rem; }
+  .submenu a:hover, .submenu a:focus-visible { background: var(--panel-2); }
+  .submenu a:hover strong { color: var(--orange); }
+  nav li:last-child > .submenu { left: auto; right: 0; }
+
+  .cta {
+    padding: 10px 20px; border-radius: 999px; font-weight: 700; color: #1a0f00;
+    background: linear-gradient(135deg, var(--orange), #ffb347);
+    box-shadow: 0 6px 20px rgba(255, 122, 24, .35); transition: transform .15s;
+  }
+  .cta:hover { transform: translateY(-2px); }
+
+  /* ---------- Hero ---------- */
+  .hero { text-align: center; padding: clamp(48px, 9vw, 110px) 20px 40px; }
+  .hero h1 {
+    margin: 0 0 12px; font-size: clamp(2.2rem, 6vw, 4.2rem); line-height: 1.1;
+    background: linear-gradient(90deg, var(--orange), var(--pink), var(--purple));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero p { max-width: 560px; margin: 0 auto; color: var(--muted); font-size: 1.1rem; }
+  .hero .when { display: inline-block; margin-top: 22px; padding: 8px 18px; border: 1px dashed var(--orange); border-radius: 999px; color: var(--orange); font-weight: 600; }
+
+  /* ---------- Gallery ---------- */
+  main { max-width: 1100px; margin: 0 auto; padding: 0 20px 120px; }
+  main h2 { font-size: 1.8rem; margin: 40px 0 20px; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
+  .photo {
+    position: relative; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--radius);
+    background: var(--panel); box-shadow: var(--shadow); margin: 0; cursor: pointer;
+  }
+  .photo .art {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    font-size: 5.5rem; transition: transform .5s;
+  }
+  .photo .art span { filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .5)); }
+  .photo:hover .art, .photo:focus-within .art { transform: scale(1.12); }
+  .photo figcaption {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 48px 16px 16px;
+    background: linear-gradient(transparent, rgba(8, 5, 14, .92));
+    opacity: 0; transform: translateY(14px); transition: opacity .25s, transform .25s;
+  }
+  .photo figcaption b { display: block; font-size: 1.05rem; }
+  .photo figcaption span { color: var(--muted); font-size: .85rem; }
+  .photo:hover figcaption, .photo:focus-within figcaption { opacity: 1; transform: none; }
+
+  .like {
+    position: absolute; top: 12px; right: 12px; display: flex; align-items: center; gap: 6px;
+    padding: 8px 12px; border: 0; border-radius: 999px; cursor: pointer;
+    background: rgba(13, 10, 20, .7); backdrop-filter: blur(6px); color: #fff; font: inherit; font-weight: 600; font-size: .9rem;
+    opacity: 0; transform: scale(.8); transition: opacity .2s, transform .2s, background .2s;
+  }
+  .photo:hover .like, .photo:focus-within .like, .like.liked { opacity: 1; transform: none; }
+  .like svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; transition: fill .2s, stroke .2s; }
+  .like.liked svg { fill: var(--pink); stroke: var(--pink); animation: pop .35s; }
+  .like:hover { background: rgba(255, 77, 141, .35); }
+  @keyframes pop { 50% { transform: scale(1.5); } }
+
+  /* touch devices have no hover: always show the overlay */
+  @media (hover: none) {
+    .photo figcaption, .like { opacity: 1; transform: none; }
+  }
+
+  /* ---------- Cookie banner ---------- */
+  .cookie {
+    position: fixed; left: 50%; bottom: 20px; z-index: 100; width: min(680px, calc(100% - 32px));
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    padding: 16px 20px; background: var(--panel); border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    transform: translate(-50%, 0); transition: transform .4s, opacity .4s;
+  }
+  .cookie.hide { transform: translate(-50%, 140%); opacity: 0; pointer-events: none; }
+  .cookie .emoji { font-size: 2rem; }
+  .cookie p { flex: 1 1 260px; margin: 0; font-size: .9rem; color: var(--muted); }
+  .cookie p strong { color: var(--text); }
+  .cookie .btns { display: flex; gap: 8px; }
+  .btn { padding: 9px 18px; border-radius: 999px; font: inherit; font-weight: 700; cursor: pointer; border: 1px solid rgba(255, 255, 255, .2); background: none; color: var(--text); transition: background .2s, transform .15s; }
+  .btn:hover { background: var(--panel-2); }
+  .btn.primary { border: 0; color: #1a0f00; background: linear-gradient(135deg, var(--orange), #ffb347); }
+  .btn.primary:hover { transform: translateY(-1px); }
+
+  /* ---------- Small screens ---------- */
+  @media (max-width: 760px) {
+    header.site { height: auto; flex-wrap: wrap; padding-block: 10px; }
+    nav { order: 3; width: 100%; overflow-x: auto; }
+    .cta { display: none; }
+    .submenu { position: fixed; left: 16px !important; right: 16px !important; top: auto; min-width: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <a class="brand" href="#top" aria-label="Moonlight Manor home">
+    <span class="pumpkin" aria-hidden="true">🎃</span>
+    <span>Moonlight <em>Manor</em></span>
+  </a>
+
+  <nav aria-label="Main">
+    <ul>
+      <li>
+        <button class="top" aria-haspopup="true" aria-expanded="false">Party <i class="caret"></i></button>
+        <div class="submenu">
+          <a href="#details"><strong>Details</strong><small>Date, time and address</small></a>
+          <a href="#schedule"><strong>Schedule</strong><small>Games, music and the midnight reveal</small></a>
+          <a href="#rsvp"><strong>RSVP</strong><small>Tell us you're coming</small></a>
+        </div>
+      </li>
+      <li>
+        <button class="top" aria-haspopup="true" aria-expanded="false">Costumes <i class="caret"></i></button>
+        <div class="submenu">
+          <a href="#contest"><strong>Costume contest</strong><small>Prizes in five categories</small></a>
+          <a href="#ideas"><strong>Ideas</strong><small>Last-minute looks</small></a>
+          <a href="#rules"><strong>Rules</strong><small>No real fog machines indoors</small></a>
+        </div>
+      </li>
+      <li>
+        <button class="top" aria-haspopup="true" aria-expanded="false">Treats <i class="caret"></i></button>
+        <div class="submenu">
+          <a href="#food"><strong>Food</strong><small>Mummy dogs and witch fingers</small></a>
+          <a href="#drinks"><strong>Drinks</strong><small>Potions, with and without spirits</small></a>
+          <a href="#allergies"><strong>Allergies</strong><small>Vegan and nut-free options</small></a>
+        </div>
+      </li>
+      <li>
+        <button class="top" aria-haspopup="true" aria-expanded="false">Contact <i class="caret"></i></button>
+        <div class="submenu">
+          <a href="#hosts"><strong>The hosts</strong><small>Meet the ghouls</small></a>
+          <a href="#volunteer"><strong>Volunteer</strong><small>Help haunt the manor</small></a>
+        </div>
+      </li>
+    </ul>
+  </nav>
+
+  <a class="cta" href="#rsvp">RSVP now</a>
+</header>
+
+<section class="hero" id="top">
+  <h1>Join the Midnight Masquerade</h1>
+  <p>An evening of costumes, cauldron cocktails and spooky surprises. Dare to enter?</p>
+  <div class="when">Oct 31 · 8 PM · Moonlight Manor</div>
+</section>
+
+<main>
+  <h2>Last year's frights</h2>
+  <div class="gallery" id="gallery"></div>
+</main>
+
+<aside class="cookie" id="cookie" role="dialog" aria-labelledby="cookie-title" hidden>
+  <div class="emoji" aria-hidden="true">🍪</div>
+  <p><strong id="cookie-title">We use cookies.</strong> They remember your RSVP and help us improve the site. Choose whether to allow optional cookies.</p>
+  <div class="btns">
+    <button class="btn" data-choice="declined">Decline</button>
+    <button class="btn primary" data-choice="accepted">Accept</button>
+  </div>
+</aside>
+
+<script>
+(function () {
+  /* ---------- Menu: hover on desktop, click/tap and Escape as fallback ---------- */
+  var items = document.querySelectorAll('nav li');
+  function closeAll(except) {
+    items.forEach(function (li) {
+      if (li !== except) {
+        li.classList.remove('open');
+        li.querySelector('.top').setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+  items.forEach(function (li) {
+    var btn = li.querySelector('.top');
+    li.addEventListener('mouseenter', function () { btn.setAttribute('aria-expanded', 'true'); });
+    li.addEventListener('mouseleave', function () {
+      if (!li.classList.contains('open')) btn.setAttribute('aria-expanded', 'false');
+    });
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var open = li.classList.toggle('open');
+      btn.setAttribute('aria-expanded', String(open));
+      closeAll(li);
+    });
+  });
+  document.addEventListener('click', function () { closeAll(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { closeAll(); if (document.activeElement) document.activeElement.blur(); }
+  });
+
+  /* ---------- Gallery ---------- */
+  var photos = [
+    { emoji: '🎃', title: 'Pumpkin patch carving', note: 'Forty pumpkins, one very sharp knife', bg: ['#ff7a18', '#5b21b6'] },
+    { emoji: '🧛', title: 'Count Dapper', note: 'Winner, Best Classic Costume', bg: ['#7f1d1d', '#1e1b4b'] },
+    { emoji: '👻', title: 'The friendly ghost', note: 'Bedsheet by Grandma Pearl', bg: ['#4c1d95', '#0f172a'] },
+    { emoji: '🕸️', title: 'Cobweb hallway', note: '12 miles of fake spider silk', bg: ['#334155', '#111827'] },
+    { emoji: '🧙', title: 'Cauldron bar', note: 'Dry ice, glowing punch', bg: ['#065f46', '#3b0764'] },
+    { emoji: '🦇', title: 'Bat parade', note: 'Paper bats on the ceiling', bg: ['#be185d', '#1e1b4b'] },
+    { emoji: '💀', title: 'Dance of the dead', note: 'Midnight monster mash', bg: ['#0e7490', '#1e1b4b'] },
+    { emoji: '🍬', title: 'Candy graveyard', note: 'Trick or treat, indoors', bg: ['#c2410c', '#831843'] }
+  ];
+  var gallery = document.getElementById('gallery');
+  var liked = {};
+  try { liked = JSON.parse(localStorage.getItem('likes') || '{}'); } catch (e) {}
+
+  photos.forEach(function (p, i) {
+    var fig = document.createElement('figure');
+    fig.className = 'photo';
+    fig.tabIndex = 0;
+    fig.innerHTML =
+      '<div class="art" style="background:linear-gradient(145deg,' + p.bg[0] + ',' + p.bg[1] + ')"><span>' + p.emoji + '</span></div>' +
+      '<button class="like" aria-pressed="false" aria-label="Like ' + p.title + '">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.8 8.2 2.9 4.5 6.5 4.5c2 0 3.6 1 5.5 3 1.9-2 3.5-3 5.5-3 3.600 0 5.700 3.700 4.100 7.300C19.500 16.400 12 21 12 21z"/></svg>' +
+        '<span class="count"></span></button>' +
+      '<figcaption><b></b><span></span></figcaption>';
+    fig.querySelector('b').textContent = p.title;
+    fig.querySelector('figcaption span').textContent = p.note;
+
+    var btn = fig.querySelector('.like');
+    var count = fig.querySelector('.count');
+    var base = 12 + i * 7;
+    function render() {
+      var on = !!liked[i];
+      btn.classList.toggle('liked', on);
+      btn.setAttribute('aria-pressed', String(on));
+      count.textContent = base + (on ? 1 : 0);
+    }
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      liked[i] = !liked[i];
+      try { localStorage.setItem('likes', JSON.stringify(liked)); } catch (err) {}
+      render();
+    });
+    render();
+    gallery.appendChild(fig);
+  });
+
+  /* ---------- Cookie banner ---------- */
+  var banner = document.getElementById('cookie');
+  var stored = null;
+  try { stored = localStorage.getItem('cookie-consent'); } catch (e) {}
+  if (!stored) {
+    banner.hidden = false;
+  }
+  banner.addEventListener('click', function (e) {
+    var choice = e.target.getAttribute('data-choice');
+    if (!choice) return;
+    try { localStorage.setItem('cookie-consent', choice); } catch (err) {}
+    banner.classList.add('hide');
+    setTimeout(function () { banner.hidden = true; }, 450);
+  });
+})();
+</script>
+</body>
+</html>

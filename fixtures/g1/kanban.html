@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Haunted House Board</title>
+<style>
+  :root {
+    --bg1: #0b0714;
+    --bg2: #1a0f2e;
+    --panel: rgba(255, 255, 255, 0.05);
+    --panel-border: rgba(255, 255, 255, 0.09);
+    --text: #ece6f7;
+    --muted: #9a8fb3;
+    --orange: #ff8a1f;
+    --purple: #a56bff;
+    --green: #6dffb0;
+    --danger: #ff5d73;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(1200px 600px at 85% -10%, rgba(165,107,255,.22), transparent 60%),
+      radial-gradient(900px 500px at 0% 110%, rgba(255,138,31,.12), transparent 60%),
+      linear-gradient(180deg, var(--bg1), var(--bg2));
+    background-attachment: fixed;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  /* Moon and fog */
+  .moon {
+    position: fixed; top: 28px; right: 6vw; width: 90px; height: 90px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fffbe8, #f3e3a6 60%, #d9c47a);
+    box-shadow: 0 0 60px 18px rgba(255, 244, 190, .25);
+    opacity: .85; pointer-events: none; z-index: 0;
+  }
+  .fog {
+    position: fixed; left: -50%; bottom: 0; width: 200%; height: 220px; pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(ellipse 300px 70px at 10% 70%, rgba(200,180,255,.10), transparent 70%),
+      radial-gradient(ellipse 380px 80px at 40% 60%, rgba(200,180,255,.08), transparent 70%),
+      radial-gradient(ellipse 320px 70px at 70% 75%, rgba(200,180,255,.10), transparent 70%),
+      radial-gradient(ellipse 360px 80px at 95% 65%, rgba(200,180,255,.08), transparent 70%);
+    animation: drift 40s linear infinite alternate;
+  }
+  @keyframes drift { from { transform: translateX(0); } to { transform: translateX(25%); } }
+
+  header, main, footer { position: relative; z-index: 1; }
+
+  header {
+    text-align: center;
+    padding: 36px 20px 8px;
+  }
+  h1 {
+    margin: 0;
+    font-family: Georgia, "Palatino Linotype", serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    letter-spacing: .04em;
+    color: var(--orange);
+    text-shadow: 0 0 18px rgba(255,138,31,.55), 0 0 2px #000;
+    animation: flicker 6s infinite;
+  }
+  @keyframes flicker {
+    0%, 92%, 96%, 100% { opacity: 1; }
+    93% { opacity: .7; }
+    95% { opacity: .9; }
+  }
+  .subtitle { margin: 6px 0 0; color: var(--muted); font-style: italic; }
+
+  form.add {
+    display: flex; gap: 10px; justify-content: center;
+    margin: 22px auto 6px; padding: 0 20px; max-width: 560px;
+  }
+  form.add input {
+    flex: 1; min-width: 0;
+    padding: 12px 16px; font-size: 1rem; color: var(--text);
+    background: rgba(0,0,0,.35); border: 1px solid var(--panel-border); border-radius: 999px;
+    outline: none; transition: border-color .2s, box-shadow .2s;
+  }
+  form.add input::placeholder { color: #7d7295; }
+  form.add input:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(165,107,255,.25); }
+  form.add button {
+    padding: 0 22px; font-size: 1rem; font-weight: 600; color: #1b0d00; cursor: pointer;
+    background: linear-gradient(180deg, #ffa24a, var(--orange)); border: 0; border-radius: 999px;
+    box-shadow: 0 4px 16px rgba(255,138,31,.35); transition: transform .12s, box-shadow .2s;
+  }
+  form.add button:hover { transform: translateY(-1px); box-shadow: 0 6px 22px rgba(255,138,31,.5); }
+  form.add button:active { transform: translateY(0); }
+  form.add button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    width: 100%; max-width: 1100px;
+    margin: 18px auto 0; padding: 0 20px 40px;
+    align-items: start;
+  }
+  @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+
+  .column {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-top: 3px solid var(--accent);
+    border-radius: var(--radius);
+    backdrop-filter: blur(6px);
+    box-shadow: 0 10px 30px rgba(0,0,0,.35);
+    transition: box-shadow .2s, background .2s;
+  }
+  .column[data-col="planned"]  { --accent: var(--purple); }
+  .column[data-col="haunting"] { --accent: var(--orange); }
+  .column[data-col="done"]     { --accent: var(--green); }
+  .column.over {
+    background: rgba(255,255,255,.09);
+    box-shadow: 0 0 0 2px var(--accent), 0 10px 30px rgba(0,0,0,.35);
+  }
+
+  .column h2 {
+    display: flex; align-items: center; gap: 10px;
+    margin: 0; padding: 16px 16px 10px;
+    font-size: 1.05rem; letter-spacing: .06em; text-transform: uppercase;
+  }
+  .column h2 .icon { font-size: 1.3rem; filter: drop-shadow(0 0 6px var(--accent)); }
+  .column h2 .count {
+    margin-left: auto; min-width: 26px; text-align: center;
+    padding: 2px 8px; font-size: .8rem; border-radius: 999px;
+    background: rgba(255,255,255,.1); color: var(--muted);
+  }
+
+  .list {
+    min-height: 120px; padding: 6px 12px 14px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .empty {
+    display: none; margin: 8px 0; padding: 24px 10px; text-align: center;
+    color: var(--muted); font-size: .9rem; font-style: italic;
+    border: 1px dashed var(--panel-border); border-radius: 10px;
+  }
+  .list:not(:has(.card)) .empty { display: block; }
+
+  .card {
+    position: relative; display: flex; align-items: flex-start; gap: 10px;
+    padding: 12px 10px 12px 14px;
+    background: linear-gradient(160deg, rgba(255,255,255,.12), rgba(255,255,255,.05));
+    border: 1px solid var(--panel-border);
+    border-left: 3px solid var(--accent);
+    border-radius: 10px;
+    cursor: grab; user-select: none;
+    box-shadow: 0 3px 10px rgba(0,0,0,.3);
+    transition: transform .15s, box-shadow .15s, opacity .15s;
+    animation: rise .25s ease-out;
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px) scale(.97); } }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(0,0,0,.45), 0 0 14px -4px var(--accent); }
+  .card:active { cursor: grabbing; }
+  .card.dragging { opacity: .35; transform: rotate(2deg); }
+  .card .title { flex: 1; line-height: 1.35; word-break: break-word; }
+  .column[data-col="done"] .title { text-decoration: line-through; color: var(--muted); }
+
+  .card .del {
+    flex: none; width: 28px; height: 28px; padding: 0;
+    display: grid; place-items: center;
+    color: var(--muted); background: transparent; border: 0; border-radius: 8px; cursor: pointer;
+    transition: color .15s, background .15s;
+  }
+  .card .del svg { width: 16px; height: 16px; pointer-events: none; }
+  .card .del:hover, .card .del:focus-visible { color: var(--danger); background: rgba(255,93,115,.15); outline: none; }
+
+  footer { text-align: center; padding: 0 20px 24px; color: #6f6489; font-size: .8rem; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fog, h1, .card { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="moon" aria-hidden="true"></div>
+  <div class="fog" aria-hidden="true"></div>
+
+  <header>
+    <h1>🏚️ The Haunted House Board</h1>
+    <p class="subtitle">Drag a task between rooms. Banish it with the bin.</p>
+    <form class="add" id="addForm" autocomplete="off">
+      <input id="newTitle" type="text" maxlength="120" placeholder="Add a spooky task…" aria-label="New task title">
+      <button type="submit">Summon</button>
+    </form>
+  </header>
+
+  <main id="board">
+    <section class="column" data-col="planned" aria-label="Planned">
+      <h2><span class="icon">🕯️</span>Planned<span class="count">0</span></h2>
+      <div class="list"><div class="empty">No omens yet.</div></div>
+    </section>
+    <section class="column" data-col="haunting" aria-label="Haunting">
+      <h2><span class="icon">👻</span>Haunting<span class="count">0</span></h2>
+      <div class="list"><div class="empty">The halls are quiet.</div></div>
+    </section>
+    <section class="column" data-col="done" aria-label="Done">
+      <h2><span class="icon">⚰️</span>Done<span class="count">0</span></h2>
+      <div class="list"><div class="empty">Nothing laid to rest.</div></div>
+    </section>
+  </main>
+
+  <footer>Tasks are saved in this browser.</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'haunted-kanban-v1';
+  var COLS = ['planned', 'haunting', 'done'];
+  var board = document.getElementById('board');
+  var form = document.getElementById('addForm');
+  var input = document.getElementById('newTitle');
+  var dragging = null;
+
+  var TRASH_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+    'stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/>' +
+    '<path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
+
+  function load() {
+    try {
+      var data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (Array.isArray(data)) {
+        return data.filter(function (t) {
+          return t && typeof t.title === 'string' && COLS.indexOf(t.col) !== -1;
+        });
+      }
+    } catch (e) { /* ignore corrupt or unavailable storage */ }
+    return null;
+  }
+
+  function save(tasks) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks)); } catch (e) { /* ignore */ }
+  }
+
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  function listOf(col) { return board.querySelector('.column[data-col="' + col + '"] .list'); }
+
+  function makeCard(task) {
+    var card = document.createElement('div');
+    card.className = 'card';
+    card.draggable = true;
+    card.dataset.id = task.id;
+
+    var title = document.createElement('span');
+    title.className = 'title';
+    title.textContent = task.title;
+
+    var del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'del';
+    del.title = 'Delete task';
+    del.setAttribute('aria-label', 'Delete task: ' + task.title);
+    del.innerHTML = TRASH_SVG;
+
+    card.appendChild(title);
+    card.appendChild(del);
+    return card;
+  }
+
+  function updateCounts() {
+    COLS.forEach(function (col) {
+      var column = board.querySelector('.column[data-col="' + col + '"]');
+      column.querySelector('.count').textContent = column.querySelectorAll('.card').length;
+    });
+  }
+
+  // Read the DOM as the source of truth for order and column.
+  function persist() {
+    var tasks = [];
+    COLS.forEach(function (col) {
+      listOf(col).querySelectorAll('.card').forEach(function (card) {
+        tasks.push({
+          id: card.dataset.id,
+          title: card.querySelector('.title').textContent,
+          col: col
+        });
+      });
+    });
+    save(tasks);
+    updateCounts();
+  }
+
+  function addTask(title, col) {
+    listOf(col).appendChild(makeCard({ id: uid(), title: title }));
+  }
+
+  // Initial render
+  var saved = load();
+  if (saved) {
+    saved.forEach(function (t) { listOf(t.col).appendChild(makeCard({ id: t.id || uid(), title: t.title })); });
+  } else {
+    addTask('Oil the creaky staircase', 'planned');
+    addTask('Hang cobwebs in the attic', 'planned');
+    addTask('Rattle chains at midnight', 'haunting');
+    addTask('Light the candles in the cellar', 'done');
+  }
+  persist();
+
+  // Add
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var title = input.value.trim();
+    if (!title) { input.focus(); return; }
+    addTask(title, 'planned');
+    input.value = '';
+    persist();
+  });
+
+  // Delete (event delegation)
+  board.addEventListener('click', function (e) {
+    var btn = e.target.closest('.del');
+    if (!btn) return;
+    var card = btn.closest('.card');
+    card.remove();
+    persist();
+  });
+
+  // Drag and drop
+  board.addEventListener('dragstart', function (e) {
+    var card = e.target.closest && e.target.closest('.card');
+    if (!card) return;
+    dragging = card;
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', card.dataset.id); // required by Firefox
+    // Defer so the drag image is captured before the style changes.
+    setTimeout(function () { card.classList.add('dragging'); }, 0);
+  });
+
+  board.addEventListener('dragend', function () {
+    if (!dragging) return;
+    dragging.classList.remove('dragging');
+    dragging = null;
+    clearOver();
+    persist();
+  });
+
+  function clearOver() {
+    board.querySelectorAll('.column.over').forEach(function (c) { c.classList.remove('over'); });
+  }
+
+  function cardAfter(list, y) {
+    var cards = Array.prototype.slice.call(list.querySelectorAll('.card:not(.dragging)'));
+    var result = null, closest = Number.NEGATIVE_INFINITY;
+    cards.forEach(function (c) {
+      var box = c.getBoundingClientRect();
+      var offset = y - (box.top + box.height / 2);
+      if (offset < 0 && offset > closest) { closest = offset; result = c; }
+    });
+    return result;
+  }
+
+  board.addEventListener('dragover', function (e) {
+    if (!dragging) return;
+    var column = e.target.closest('.column');
+    if (!column) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    clearOver();
+    column.classList.add('over');
+    var list = column.querySelector('.list');
+    var after = cardAfter(list, e.clientY);
+    if (after) {
+      if (dragging.nextElementSibling !== after) list.insertBefore(dragging, after);
+    } else if (list.lastElementChild !== dragging) {
+      list.appendChild(dragging);
+    }
+  });
+
+  board.addEventListener('dragleave', function (e) {
+    var column = e.target.closest('.column');
+    if (column && !column.contains(e.relatedTarget)) column.classList.remove('over');
+  });
+
+  board.addEventListener('drop', function (e) {
+    if (dragging) e.preventDefault(); // persist runs in dragend
+  });
+})();
+</script>
+</body>
+</html>

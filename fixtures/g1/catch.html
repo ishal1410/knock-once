@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ghost Catcher</title>
+<style>
+  :root {
+    --bg1: #120a24;
+    --bg2: #2a1650;
+    --accent: #ff8a1f;
+    --accent2: #b36bff;
+    --text: #f1e9ff;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Segoe UI", system-ui, sans-serif;
+    color: var(--text);
+    background: radial-gradient(ellipse at 50% 0%, var(--bg2), var(--bg1) 70%);
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px;
+  }
+  .app { width: min(960px, 100%); }
+  header {
+    display: flex; flex-wrap: wrap; gap: 12px;
+    align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  h1 {
+    margin: 0; font-size: 1.6rem; letter-spacing: .04em;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .stats { display: flex; gap: 10px; }
+  .stat {
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 10px; padding: 6px 14px; min-width: 84px; text-align: center;
+  }
+  .stat small { display: block; font-size: .65rem; opacity: .65; text-transform: uppercase; letter-spacing: .1em; }
+  .stat b { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+  .stage {
+    position: relative; border-radius: 16px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,.15);
+    box-shadow: 0 20px 60px rgba(0,0,0,.55), inset 0 0 80px rgba(179,107,255,.15);
+    background: #0b0618;
+  }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; cursor: crosshair; touch-action: manipulation; }
+  .overlay {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 14px; text-align: center;
+    background: rgba(10,5,22,.72); backdrop-filter: blur(3px);
+    transition: opacity .3s;
+  }
+  .overlay.hidden { opacity: 0; pointer-events: none; }
+  .overlay h2 { margin: 0; font-size: 2rem; }
+  .overlay p { margin: 0; opacity: .8; max-width: 34ch; }
+  .controls { display: flex; gap: 12px; align-items: center; justify-content: center; flex-wrap: wrap; }
+  button {
+    font: inherit; cursor: pointer; border: 0; color: #1a0d00; font-weight: 700;
+    padding: 12px 28px; border-radius: 999px;
+    background: linear-gradient(135deg, #ffb347, var(--accent));
+    box-shadow: 0 6px 20px rgba(255,138,31,.4);
+    transition: transform .12s, box-shadow .12s;
+  }
+  button:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(255,138,31,.55); }
+  button:active { transform: translateY(0); }
+  button:focus-visible, .seg button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .seg {
+    display: inline-flex; padding: 4px; border-radius: 999px;
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14);
+  }
+  .seg button {
+    background: transparent; color: var(--text); box-shadow: none;
+    padding: 7px 16px; font-weight: 600; font-size: .9rem;
+  }
+  .seg button:hover { transform: none; box-shadow: none; background: rgba(255,255,255,.08); }
+  .seg button[aria-pressed="true"] {
+    background: linear-gradient(135deg, var(--accent2), #7b3fe4); color: #fff;
+    box-shadow: 0 3px 12px rgba(179,107,255,.5);
+  }
+  .bar { height: 5px; background: rgba(255,255,255,.1); }
+  .bar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, var(--accent2), var(--accent)); transform-origin: left; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>👻 Ghost Catcher</h1>
+    <div class="stats">
+      <div class="stat"><small>Score</small><b id="score">0</b></div>
+      <div class="stat"><small>Best</small><b id="best">0</b></div>
+      <div class="stat"><small>Time</small><b id="time">30</b></div>
+    </div>
+  </header>
+
+  <div class="stage">
+    <canvas id="c" width="960" height="600" aria-label="Game area"></canvas>
+    <div class="bar"><i id="barfill"></i></div>
+    <div class="overlay" id="overlay">
+      <h2 id="ovTitle">Ghost Catcher</h2>
+      <p id="ovText">Click the ghosts before they vanish. Golden ghosts are worth more. Don't click the angry red ones!</p>
+      <div class="seg" role="group" aria-label="Difficulty">
+        <button data-d="easy" aria-pressed="false">Easy</button>
+        <button data-d="normal" aria-pressed="true">Normal</button>
+        <button data-d="hard" aria-pressed="false">Hard</button>
+      </div>
+      <button id="start">Start</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const $ = id => document.getElementById(id);
+  const scoreEl = $('score'), bestEl = $('best'), timeEl = $('time'), bar = $('barfill');
+  const overlay = $('overlay'), ovTitle = $('ovTitle'), ovText = $('ovText'), startBtn = $('start');
+
+  const DIFF = {
+    easy:   { speed: 0.8, spawn: 1100, max: 6,  life: 6000, size: 1.15, time: 30 },
+    normal: { speed: 1.3, spawn: 750,  max: 9,  life: 4500, size: 1.0,  time: 30 },
+    hard:   { speed: 2.0, spawn: 480,  max: 13, life: 3200, size: 0.8,  time: 30 }
+  };
+  let diff = 'normal';
+  let ghosts = [], particles = [], popups = [];
+  let score = 0, running = false, timeLeft = 30, lastSpawn = 0, last = 0, endAt = 0;
+  const stars = Array.from({ length: 70 }, () => ({
+    x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.4 + .3, p: Math.random() * 6
+  }));
+  const bestKey = d => 'ghostCatcherBest_' + d;
+  const getBest = () => { try { return +localStorage.getItem(bestKey(diff)) || 0; } catch { return 0; } };
+  const setBest = v => { try { localStorage.setItem(bestKey(diff), v); } catch {} };
+  const rand = (a, b) => a + Math.random() * (b - a);
+
+  function showBest() { bestEl.textContent = getBest(); }
+  showBest();
+
+  document.querySelectorAll('.seg button').forEach(b => {
+    b.addEventListener('click', () => {
+      diff = b.dataset.d;
+      document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+      showBest();
+    });
+  });
+
+  function spawn(now) {
+    const d = DIFF[diff];
+    const r = Math.random();
+    const type = r < 0.12 ? 'gold' : r < 0.26 ? 'evil' : 'normal';
+    const size = rand(28, 44) * d.size;
+    const side = Math.floor(Math.random() * 4);
+    let x, y;
+    if (side === 0) { x = -size; y = rand(0, H); }
+    else if (side === 1) { x = W + size; y = rand(0, H); }
+    else if (side === 2) { x = rand(0, W); y = -size; }
+    else { x = rand(0, W); y = H + size; }
+    const ang = Math.atan2(H / 2 + rand(-150, 150) - y, W / 2 + rand(-250, 250) - x);
+    const sp = rand(0.7, 1.2) * d.speed * (type === 'gold' ? 1.5 : 1);
+    ghosts.push({
+      x, y, size, type, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
+      born: now, life: d.life * (type === 'gold' ? .7 : 1),
+      phase: Math.random() * 6, hue: rand(0, 360), entered: false
+    });
+  }
+
+  function drawGhost(g, now) {
+    const age = now - g.born, left = g.life - age;
+    let alpha = Math.min(1, age / 300);
+    if (left < 1000) alpha *= 0.35 + 0.65 * Math.abs(Math.sin(left / 80));
+    const s = g.size, bob = Math.sin(now / 300 + g.phase) * 4;
+    const pal = g.type === 'gold' ? ['#fff3b0', '#ffc933', '#ffd95e']
+              : g.type === 'evil' ? ['#ffb3b3', '#e03131', '#ff5c5c']
+              : ['#ffffff', '#cbbcff', '#e8e0ff'];
+    ctx.save();
+    ctx.translate(g.x, g.y + bob);
+    ctx.globalAlpha = alpha;
+    ctx.shadowColor = pal[2]; ctx.shadowBlur = 22;
+    const grad = ctx.createLinearGradient(0, -s, 0, s);
+    grad.addColorStop(0, pal[0]); grad.addColorStop(1, pal[1]);
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, -s * 0.1, s * 0.8, Math.PI, 0);
+    const bottom = s * 0.9, n = 4, w = (s * 1.6) / n;
+    ctx.lineTo(s * 0.8, bottom);
+    for (let i = 0; i < n; i++) {
+      const x0 = s * 0.8 - i * w;
+      ctx.quadraticCurveTo(x0 - w / 2, bottom + Math.sin(now / 150 + i + g.phase) * 6 + (i % 2 ? -s * .3 : s * .3), x0 - w, bottom);
+    }
+    ctx.closePath(); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#1a0f33';
+    const ex = s * 0.28, ey = -s * 0.2;
+    if (g.type === 'evil') {
+      ctx.beginPath();
+      ctx.moveTo(-ex - 8, ey - 9); ctx.lineTo(-ex + 7, ey - 3);
+      ctx.moveTo(ex + 8, ey - 9); ctx.lineTo(ex - 7, ey - 3);
+      ctx.strokeStyle = '#1a0f33'; ctx.lineWidth = 3; ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.ellipse(-ex, ey, s * .11, s * .16, 0, 0, 7);
+    ctx.ellipse(ex, ey, s * .11, s * .16, 0, 0, 7);
+    ctx.fill();
+    ctx.beginPath();
+    if (g.type === 'evil') ctx.arc(0, s * 0.3, s * .13, Math.PI, 0);
+    else ctx.ellipse(0, s * .2, s * .09, s * .12, 0, 0, 7);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function burst(x, y, color) {
+    for (let i = 0; i < 18; i++) {
+      const a = Math.random() * 6.283, v = rand(1, 5);
+      particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, color });
+    }
+  }
+
+  function popup(x, y, text, color) { popups.push({ x, y, text, color, life: 1 }); }
+
+  function setScore(v) { score = Math.max(0, v); scoreEl.textContent = score; }
+
+  function update(now, dt) {
+    const d = DIFF[diff];
+    if (now - lastSpawn > d.spawn && ghosts.length < d.max) { spawn(now); lastSpawn = now; }
+    const k = dt / 16.67;
+    for (const g of ghosts) {
+      g.x += g.vx * k; g.y += g.vy * k + Math.sin(now / 500 + g.phase) * 0.3 * k;
+      const inside = g.x > 0 && g.x < W && g.y > 0 && g.y < H;
+      if (inside) g.entered = true;
+      else if (g.entered) { // bounce off walls once inside
+        if (g.x <= 0 || g.x >= W) g.vx *= -1;
+        if (g.y <= 0 || g.y >= H) g.vy *= -1;
+        g.x = Math.min(W, Math.max(0, g.x)); g.y = Math.min(H, Math.max(0, g.y));
+      }
+    }
+    ghosts = ghosts.filter(g => now - g.born < g.life);
+    for (const p of particles) { p.x += p.vx * k; p.y += p.vy * k; p.vx *= .96; p.vy *= .96; p.life -= .03 * k; }
+    particles = particles.filter(p => p.life > 0);
+    for (const p of popups) { p.y -= .8 * k; p.life -= .02 * k; }
+    popups = popups.filter(p => p.life > 0);
+  }
+
+  function draw(now) {
+    ctx.clearRect(0, 0, W, H);
+    const bg = ctx.createRadialGradient(W / 2, H * 1.1, 50, W / 2, H / 2, W * .7);
+    bg.addColorStop(0, '#3a1f6e'); bg.addColorStop(1, '#0b0618');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    for (const s of stars) {
+      ctx.globalAlpha = .4 + .6 * Math.abs(Math.sin(now / 900 + s.p));
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 7); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    // moon
+    ctx.save(); ctx.shadowColor = '#ffe9a8'; ctx.shadowBlur = 40;
+    ctx.fillStyle = '#fff2c4'; ctx.beginPath(); ctx.arc(W - 110, 100, 46, 0, 7); ctx.fill(); ctx.restore();
+    for (const g of ghosts) drawGhost(g, now);
+    for (const p of particles) {
+      ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, 7); ctx.fill();
+    }
+    ctx.textAlign = 'center'; ctx.font = 'bold 26px Segoe UI, sans-serif';
+    for (const p of popups) {
+      ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.color;
+      ctx.fillText(p.text, p.x, p.y);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function loop(now) {
+    if (!running) return;
+    const dt = Math.min(50, now - last); last = now;
+    timeLeft = Math.max(0, (endAt - now) / 1000);
+    timeEl.textContent = Math.ceil(timeLeft);
+    bar.style.transform = `scaleX(${timeLeft / DIFF[diff].time})`;
+    update(now, dt);
+    draw(now);
+    if (timeLeft <= 0) return end();
+    requestAnimationFrame(loop);
+  }
+
+  function start() {
+    ghosts = []; particles = []; popups = [];
+    setScore(0);
+    overlay.classList.add('hidden');
+    running = true;
+    const now = performance.now();
+    last = now; lastSpawn = 0;
+    endAt = now + DIFF[diff].time * 1000;
+    requestAnimationFrame(loop);
+  }
+
+  function end() {
+    running = false;
+    draw(performance.now());
+    timeEl.textContent = 0;
+    const prev = getBest();
+    const record = score > prev;
+    if (record) { setBest(score); showBest(); }
+    ovTitle.textContent = record && score > 0 ? '🏆 New best!' : "Time's up!";
+    ovText.textContent = `You scored ${score} on ${diff}. Best: ${Math.max(prev, score)}.`;
+    startBtn.textContent = 'Play again';
+    overlay.classList.remove('hidden');
+    startBtn.focus();
+  }
+
+  function hit(e) {
+    if (!running) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = (e.clientX - rect.left) * W / rect.width;
+    const y = (e.clientY - rect.top) * H / rect.height;
+    for (let i = ghosts.length - 1; i >= 0; i--) {
+      const g = ghosts[i];
+      if (Math.hypot(x - g.x, y - g.y) < g.size * 0.95) {
+        ghosts.splice(i, 1);
+        if (g.type === 'evil') {
+          setScore(score - 3); burst(g.x, g.y, '#ff5c5c'); popup(g.x, g.y, '-3', '#ff7b7b');
+        } else {
+          const pts = g.type === 'gold' ? 5 : 1;
+          setScore(score + pts);
+          burst(g.x, g.y, g.type === 'gold' ? '#ffd95e' : '#d9ccff');
+          popup(g.x, g.y, '+' + pts, g.type === 'gold' ? '#ffd95e' : '#fff');
+        }
+        return;
+      }
+    }
+  }
+
+  canvas.addEventListener('pointerdown', hit);
+  startBtn.addEventListener('click', start);
+  draw(0);
+})();
+</script>
+</body>
+</html>
