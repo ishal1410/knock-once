@@ -349,18 +349,10 @@ describe('Property 12: phrase selection never changes the sentence', () => {
 
 const speakableArb = sentenceArb.filter((s) => s.trim() !== '');
 
-type FailureMode = { name: string; overrides: () => SetupOverrides; emptyVoices?: boolean };
+type FailureMode = { name: string; overrides: () => SetupOverrides };
 const FAILURE_MODES: FailureMode[] = [
   { name: 'undefined service', overrides: () => ({ speechService: undefined }) },
   { name: 'undefined utterance constructor', overrides: () => ({ utteranceCtor: undefined }) },
-  {
-    name: 'getVoices() returns []',
-    emptyVoices: true,
-    overrides: () => {
-      const f = makeSpeechFakes([]);
-      return { speechService: f.service, utteranceCtor: f.utteranceCtor };
-    },
-  },
   {
     name: 'speak throws',
     overrides: () => {
@@ -393,7 +385,6 @@ describe('Property 9 (wiring): banner shows exactly the text under every failure
           expect(ctx.banner.textContent).toBe(s);
           expect(ctx.banner.getAttribute('data-spoken')).toBe('true');
           expect(ctx.banner.hasAttribute('hidden')).toBe(false);
-          if (mode.emptyVoices) expect(svc!.speak!.mock.calls).toHaveLength(0);
         }),
         { numRuns: 100 },
       );
@@ -411,12 +402,21 @@ describe('Property 9 (wiring): banner shows exactly the text under every failure
           expect(ctx.banner.textContent).toBe(text);
           expect(ctx.banner.getAttribute('data-spoken')).toBe('true');
           expect(ctx.banner.hasAttribute('hidden')).toBe(false);
-          if (mode.emptyVoices) expect(svc!.speak!.mock.calls).toHaveLength(0);
         }),
         { numRuns: 100 },
       );
     });
   }
+
+  it('getVoices() returning [] still speaks and leaves the banner hidden', () => {
+    const f = makeSpeechFakes([]);
+    const ctx = setup({ speechService: f.service, utteranceCtor: f.utteranceCtor });
+    typeSentence(ctx, 'hi');
+    ctx.knock().run('speak');
+    expect(f.service.speak).toHaveBeenCalledTimes(1);
+    expect(ctx.banner.getAttribute('data-spoken')).toBe('false');
+    expect(ctx.banner.textContent).toBe('');
+  });
 });
 
 // Feature: rapping-table, Property 10

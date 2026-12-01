@@ -14,7 +14,7 @@ describe('speech.ts', () => {
   // Feature: rapping-table, Property 9
   // **Validates: Requirements 8.1, 8.2, 8.3**
   it('Property 9: falls back to the banner under every failure mode', () => {
-    const modes = ['noService', 'noCtor', 'noVoices', 'throwingSpeak'] as const;
+    const modes = ['noService', 'noCtor', 'throwingSpeak'] as const;
     fc.assert(
       fc.property(fc.constantFrom(...modes), fc.string(), (mode, text) => {
         let service: SpeechServiceLike | undefined = {
@@ -26,11 +26,23 @@ describe('speech.ts', () => {
         let ctor: (new (t: string) => unknown) | undefined = FakeUtterance;
         if (mode === 'noService') service = undefined;
         if (mode === 'noCtor') ctor = undefined;
-        if (mode === 'noVoices') service = { getVoices: () => [], speak: () => {} };
         expect(speak(service, ctor, text)).toEqual({ spoken: false, bannerText: text });
       }),
       { numRuns: 100 },
     );
+  });
+
+  it('still speaks when getVoices() is empty (voices load asynchronously)', () => {
+    const spoken: unknown[] = [];
+    const service = {
+      getVoices: () => [],
+      speak: (u: unknown) => {
+        spoken.push(u);
+      },
+    };
+    expect(speak(service, FakeUtterance, 'hi')).toEqual({ spoken: true });
+    expect(spoken).toHaveLength(1);
+    expect((spoken[0] as FakeUtterance).text).toBe('hi');
   });
 
   // Validates: Requirements 7.1, 7.2, 7.4

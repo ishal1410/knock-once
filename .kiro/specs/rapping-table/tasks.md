@@ -118,7 +118,7 @@ Implement the one-switch communicator in `apps/rapping-table/` as TypeScript on 
   - Run `npm run build` from the repository root and fix any failure until it exits with code 0
   - _Requirements: 11.3_
 
-- [-] 8. Commit
+- [x] 8. Commit
   - Run `git add -A`
   - Run `git commit -m "feat: RAPPING TABLE one-switch communicator"`
   - _Requirements: 11.4_

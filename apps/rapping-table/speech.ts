@@ -9,7 +9,7 @@ export type SpeakResult =
 
 /**
  * Speaks `text` through the injected service. Any failure (missing service or
- * constructor, no voices, or a throwing service) is returned as data so the
+ * constructor, or a throwing service) is returned as data so the
  * caller can show the text in the banner instead. Never throws, never cancels.
  */
 export function speak(
@@ -21,10 +21,8 @@ export function speak(
     if (service === undefined || utteranceCtor === undefined) {
       return { spoken: false, bannerText: text };
     }
-    const voices = service.getVoices();
-    if (!voices || voices.length === 0) {
-      return { spoken: false, bannerText: text };
-    }
+    // An empty voice list is not a failure: Chrome loads voices asynchronously
+    // and speaks with the default voice anyway.
     service.speak(new utteranceCtor(text));
     return { spoken: true };
   } catch {
