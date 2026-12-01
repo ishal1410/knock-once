@@ -118,6 +118,31 @@
       #overlay [data-scan-action][data-scan-active="true"] {
         background: rgba(255, 204, 51, 0.35);
       }
+      /* Rap_Pulse: a white-hot candle flare on the pressed element (about 100 ms).
+         After the active rules and at equal or higher specificity, so it wins. */
+      #overlay [data-scan-action][data-scan-pulse="true"],
+      #overlay [data-scan-group][data-scan-pulse="true"] {
+        background: rgba(255, 244, 224, 0.75);
+        outline: 8px solid #fff4e0;
+        outline-offset: -4px;
+        box-shadow: 0 0 36px 12px #ffcc33;
+      }
+      #tools [data-scan-action][data-scan-pulse="true"] {
+        background: #fff4e0;
+        color: #000;
+        text-shadow: none;
+        border-color: #ffcc33;
+        outline: 8px solid #fff4e0;
+        outline-offset: -4px;
+        box-shadow: 0 0 36px 12px #ffcc33;
+      }
+      #tools[data-scan-pulse="true"] {
+        background: rgba(255, 244, 224, 0.2);
+        border-color: #fff4e0;
+        outline: 8px solid #fff4e0;
+        outline-offset: -4px;
+        box-shadow: 0 0 36px 12px #ffcc33;
+      }
     </style>
   </head>
   <body>
