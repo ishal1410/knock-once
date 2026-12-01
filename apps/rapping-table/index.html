@@ -4,9 +4,121 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Rapping Table - KNOCK ONCE</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #14161c;
+        color: #f2f2f2;
+        font-family: system-ui, sans-serif;
+      }
+      #app {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        padding: 0.8vh 1vw;
+        gap: 0.8vh;
+        overflow: hidden;
+      }
+      #text-bar {
+        flex: 0 0 11vh;
+        display: flex;
+        align-items: center;
+        font-size: 6vh;
+        line-height: 1.1;
+        white-space: pre;
+        overflow: hidden;
+        padding: 0 1vw;
+        background: #000;
+        border: 0.3vh solid #8a8f9c;
+        border-radius: 1vh;
+      }
+      #text-bar[data-empty="true"] {
+        color: #9aa0ad;
+        font-style: italic;
+      }
+      #spoken-banner {
+        flex: 0 0 11vh;
+        display: flex;
+        align-items: center;
+        font-size: 8vh;
+        line-height: 1.1;
+        white-space: pre;
+        overflow: hidden;
+        padding: 0 1vw;
+        background: #3b2a00;
+        color: #ffe08a;
+        border: 0.3vh solid #ffe08a;
+        border-radius: 1vh;
+      }
+      #spoken-banner[hidden] {
+        display: none;
+      }
+      #rows {
+        flex: 1 1 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.8vh;
+      }
+      [data-scan-group] {
+        flex: 1 1 0;
+        min-height: 0;
+        display: flex;
+        gap: 0.8vw;
+        padding: 0.4vh 0.5vw;
+        border: 0.3vh solid transparent;
+        border-radius: 1vh;
+      }
+      [data-scan-action] {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3.5vh;
+        line-height: 1;
+        text-align: center;
+        overflow: hidden;
+        padding: 0 0.5vw;
+        background: #262a35;
+        color: #f2f2f2;
+        border: 0.3vh solid #4a5060;
+        border-radius: 1vh;
+      }
+      /* Active highlight: yellow on near-black, contrast well above 3:1 against the idle item. */
+      [data-scan-group][data-scan-active="true"] {
+        border-color: #ffd400;
+        background: #2b2600;
+      }
+      [data-scan-action][data-scan-active="true"] {
+        background: #ffd400;
+        color: #000;
+        border-color: #fff;
+        outline: 0.5vh solid #fff;
+        font-weight: 700;
+      }
+      /* Pulse: visible confirmation of a press. */
+      [data-scan-pulse="true"] {
+        background: #00e5ff;
+        color: #000;
+        outline: 0.6vh dashed #fff;
+        transform: scale(1.04);
+      }
+    </style>
   </head>
   <body>
-    <main id="app"></main>
+    <main id="app">
+      <div id="text-bar" data-empty="true"></div>
+      <div id="spoken-banner" hidden data-spoken="false"></div>
+      <div id="rows"></div>
+    </main>
     <script type="module" src="./main.ts"></script>
   </body>
 </html>

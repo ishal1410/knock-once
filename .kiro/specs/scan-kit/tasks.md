@@ -211,8 +211,8 @@ Implementation language: TypeScript (the design uses TypeScript signatures). Tes
     - Verify with `Get-Content .kiro/hooks/kit-tests-on-save.json -Raw | ConvertFrom-Json | ConvertTo-Json -Depth 5 | Out-String` (output piped, no file written). Check the shape, and check the decoded matcher against `kit/foo.ts`, `apps/jack/main.ts` and `src/a.ts`.
     - _Requirements: 15.1, 15.2, 15.3, 15.4, 15.5, 15.6, 15.7_
 
-- [ ] 10. Commit
-  - [-] 10.1 Stage and commit once
+- [x] 10. Commit
+  - [x] 10.1 Stage and commit once
     - Precondition: task 8 passed and the hook file exists. Otherwise run neither git command and report which condition failed.
     - Record the commit count with `git rev-list --count HEAD 2>&1 | Out-String`.
     - Run `git add -A` from the repository root, then `git commit -m "feat(kit): scan engine, switch, registry from EARS spec; lint test; save hook"` exactly once.
