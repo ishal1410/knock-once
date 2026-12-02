@@ -4,6 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "dev": "vite",
     "test": "vitest --run --passWithNoTests",
     "build": "vite build",
     "haunt-check": "node kit/haunt-check/cli.ts"
