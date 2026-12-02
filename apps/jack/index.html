@@ -19,22 +19,27 @@
         margin: 0;
         height: 100%;
         overflow: hidden;
-        background: #0a0608;
-        color: #fff4e0;
-        font-family: system-ui, sans-serif;
+        background: #26142B;
+        color: #F2E6CF;
+        font-family: "Atkinson Hyperlegible Next", Verdana, "Segoe UI", sans-serif;
       }
+      /* Requirement 12.6 (amended): tools are a rail beside the canvas. */
       #app {
-        display: flex;
-        flex-direction: column;
+        display: grid;
+        grid-template-columns: minmax(300px, 26vw) 1fr;
+        grid-template-rows: 1fr auto;
+        gap: 16px;
+        padding: 16px;
         height: 100vh;
         overflow: hidden;
-        padding: 8px 12px;
-        gap: 8px;
       }
-      /* Tools_Row: large glowing-orange labels on near-black. */
       #tools {
-        flex: 0 0 96px;
+        grid-column: 1;
+        grid-row: 1 / span 2;
+        min-width: 0;
+        min-height: 0;
         display: flex;
+        flex-direction: column;
         gap: 12px;
         padding: 6px;
         border: 3px solid transparent;
@@ -43,37 +48,67 @@
       #tools [data-scan-action] {
         flex: 1 1 0;
         min-width: 0;
+        min-height: 0;
         display: flex;
         align-items: center;
-        justify-content: center;
+        justify-content: flex-start;
+        gap: 12px;
         font-size: 36px;
-        line-height: 1;
+        line-height: 1.05;
         font-weight: 700;
-        text-align: center;
-        white-space: nowrap;
+        text-align: left;
+        white-space: normal;
         overflow: hidden;
-        padding: 0 8px;
-        background: #1c0f05;
-        color: #ffb347;
-        border: 3px solid #ff7a00;
+        padding: 0 16px;
+        background: #4A2219;
+        color: #F2E6CF;
+        border: 3px solid #9A8268;
         border-radius: 12px;
-        text-shadow: 0 0 10px #ff7a00;
       }
-      /* Stage: fills the height below the Tools_Row and status. */
+      /* Line glyphs drawn in the text colour, so they turn ink when the tool is lit. */
+      #tools [data-scan-action]::before {
+        content: "";
+        flex: 0 0 44px;
+        height: 44px;
+        background: currentColor;
+        -webkit-mask: var(--glyph) center / contain no-repeat;
+        mask: var(--glyph) center / contain no-repeat;
+      }
+      [data-scan-action="stencil-eyes"] {
+        --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E");
+      }
+      [data-scan-action="stencil-mouth"] {
+        --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9q9 12 18 0q-9 4-18 0z'/%3E%3C/svg%3E");
+      }
+      [data-scan-action="mode-toggle"] {
+        --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20l6-6'/%3E%3Cpath d='M10 14l9-11 2 2-8 12z'/%3E%3C/svg%3E");
+      }
+      [data-scan-action="undo"] {
+        --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 14L4 9l5-5'/%3E%3Cpath d='M4 9h10a6 6 0 0 1 0 12h-3'/%3E%3C/svg%3E");
+      }
+      [data-scan-action="light"] {
+        --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22c4 0 7-3 7-7 0-5-4-7-5-12-3 3-4 5-4 8-1-1-2-2-2-4-2 2-3 5-3 8 0 4 3 7 7 7z'/%3E%3C/svg%3E");
+      }
+      [data-scan-action="save"] {
+        --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 3h11l3 3v15H5z'/%3E%3Cpath d='M8 3v5h7V3'/%3E%3Cpath d='M8 14h8v7H8z'/%3E%3C/svg%3E");
+      }
       #stage {
+        grid-column: 2;
+        grid-row: 1;
         position: relative;
-        flex: 1 1 0;
+        min-width: 0;
         min-height: 0;
+        container-type: size;
         display: flex;
         align-items: center;
         justify-content: center;
       }
       #pumpkin {
         display: block;
-        height: 100%;
-        max-width: 100%;
+        width: min(100cqw, 100cqh);
+        height: auto;
         aspect-ratio: 1 / 1;
-        background: #0a0608;
+        background: #26142B;
       }
       /* Overlay layer: positioned over the canvas by script, never intercepts anything. */
       #overlay {
@@ -94,60 +129,92 @@
         overflow: hidden;
       }
       #status {
-        flex: 0 0 44px;
+        grid-column: 2;
+        grid-row: 2;
+        min-width: 0;
+        min-height: 44px;
         display: flex;
         align-items: center;
+        justify-content: center;
         font-size: 32px;
+        font-weight: 400;
         line-height: 1;
-        padding: 0 12px;
-        color: #ffe9c2;
-        background: #0a0608;
+        color: #F2E6CF;
+        background: transparent;
         overflow: hidden;
         white-space: nowrap;
       }
-      /* Active highlight: bright candle-glow yellow-orange (hsl 45, 100%, 60%). */
+      /* Portrait: tools go back to a top row. */
+      @media (orientation: portrait) {
+        #app {
+          grid-template-columns: 1fr;
+          grid-template-rows: auto 1fr auto;
+        }
+        #tools {
+          grid-column: 1;
+          grid-row: 1;
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 8px;
+        }
+        #tools [data-scan-action] {
+          min-height: 64px;
+          padding: 4px 12px;
+        }
+        #tools [data-scan-action]::before {
+          display: none;
+        }
+        #stage {
+          grid-column: 1;
+          grid-row: 2;
+        }
+        #status {
+          grid-column: 1;
+          grid-row: 3;
+        }
+      }
+      /* Active highlight: candle (hsl 48, 100%, 75%), 3.28:1 against the flesh, with an ink ring for lit cells. */
       [data-scan-active="true"] {
-        outline: 8px solid #ffcc33;
+        outline: 8px solid #FFE680;
         outline-offset: -4px;
-        box-shadow: 0 0 24px 6px #ffcc33;
+        box-shadow: 0 0 0 3px #1B0A17, 0 0 24px 4px rgba(255, 230, 128, .55);
       }
       #tools [data-scan-action][data-scan-active="true"] {
-        background: #ffcc33;
-        color: #000;
-        text-shadow: none;
-        border-color: #fff4e0;
+        background: #FFE680;
+        color: #1B0A17;
+        border-color: #FFE680;
       }
       #tools[data-scan-active="true"] {
-        border-color: #ffcc33;
+        border-color: #FFE680;
       }
-      #overlay [data-scan-group][data-scan-active="true"],
+      #overlay [data-scan-group][data-scan-active="true"] {
+        background: rgba(255, 230, 128, .15);
+      }
       #overlay [data-scan-action][data-scan-active="true"] {
-        background: rgba(255, 204, 51, 0.35);
+        background: rgba(27, 10, 23, .55);
       }
-      /* Rap_Pulse: a white-hot candle flare on the pressed element (about 100 ms).
-         After the active rules and at equal or higher specificity, so it wins. */
+      /* Rap_Pulse: verdigris with a dashed ink ring, no transform. After every active rule, so it wins. */
       #overlay [data-scan-action][data-scan-pulse="true"],
       #overlay [data-scan-group][data-scan-pulse="true"] {
-        background: rgba(255, 244, 224, 0.75);
-        outline: 8px solid #fff4e0;
-        outline-offset: -4px;
-        box-shadow: 0 0 36px 12px #ffcc33;
+        background: #6FD0BC;
+        outline: 6px dashed #1B0A17;
+        outline-offset: -6px;
+        box-shadow: none;
       }
       #tools [data-scan-action][data-scan-pulse="true"] {
-        background: #fff4e0;
-        color: #000;
-        text-shadow: none;
-        border-color: #ffcc33;
-        outline: 8px solid #fff4e0;
-        outline-offset: -4px;
-        box-shadow: 0 0 36px 12px #ffcc33;
+        background: #6FD0BC;
+        color: #1B0A17;
+        border-color: #6FD0BC;
+        outline: 6px dashed #1B0A17;
+        outline-offset: -9px;
+        box-shadow: none;
       }
       #tools[data-scan-pulse="true"] {
-        background: rgba(255, 244, 224, 0.2);
-        border-color: #fff4e0;
-        outline: 8px solid #fff4e0;
-        outline-offset: -4px;
-        box-shadow: 0 0 36px 12px #ffcc33;
+        background: #6FD0BC;
+        border-color: #6FD0BC;
+        outline: 6px dashed #1B0A17;
+        outline-offset: -9px;
+        box-shadow: none;
       }
     </style>
   </head>

@@ -320,6 +320,34 @@ describe('jack overlay and light wiring', () => {
     expect(app.rows[10].items[9].element.hasAttribute('hidden')).toBe(false);
   });
 
+  it('the resize observer watches the canvas and the overlay, and realigns on a callback', () => {
+    const g = globalThis as any;
+    const saved = g.ResizeObserver;
+    const observed: unknown[] = [];
+    let callback: (() => void) | null = null;
+    g.ResizeObserver = class {
+      constructor(cb: () => void) {
+        callback = cb;
+      }
+      observe(el: unknown) {
+        observed.push(el);
+      }
+    };
+    try {
+      const { canvas, size } = sizedCanvas();
+      (canvas as any).nodeType = 1;
+      const { app, overlay } = setup({ canvas });
+      expect(observed.includes(canvas), 'observes the canvas').toBe(true);
+      expect(observed.includes(overlay), 'observes the overlay').toBe(true);
+      size.width = 0;
+      callback!();
+      for (const el of overlayElements(app)) expect(el.hasAttribute('hidden')).toBe(true);
+    } finally {
+      if (saved === undefined) delete g.ResizeObserver;
+      else g.ResizeObserver = saved;
+    }
+  });
+
   it('a zero width alone, or a zero height alone, hides the overlays', () => {
     for (const dim of ['width', 'height'] as const) {
       const { canvas, size } = sizedCanvas();

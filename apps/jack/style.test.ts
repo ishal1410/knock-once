@@ -49,6 +49,44 @@ describe('jack stylesheet', () => {
     expect(luminance(m![1])).toBeLessThanOrEqual(0.05);
   });
 
+  // Requirement 12.6 (amended): tools are a rail beside the canvas in landscape, a top row in portrait.
+  it('Req 12.6 (amended): #app declares grid-template-columns (rail) and a portrait media rule puts tools on top', () => {
+    const app = ruleBody('#app');
+    expect(app).toMatch(/display\s*:\s*grid/);
+    expect(app).toMatch(/grid-template-columns\s*:\s*minmax\(300px,\s*26vw\)\s+1fr/);
+    expect(app).toMatch(/height\s*:\s*100vh/);
+    expect(ruleBody('#tools')).toMatch(/flex-direction\s*:\s*column/);
+    expect(ruleBody('#tools')).toMatch(/grid-row\s*:\s*1\s*\/\s*span\s*2/);
+
+    const portrait = /@media\s*\(orientation:\s*portrait\)\s*\{([\s\S]*?\})\s*\}/.exec(css)?.[1] ?? '';
+    expect(portrait, 'portrait media rule').not.toBe('');
+    const inPortrait = (sel: string): string =>
+      [...portrait.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find((m) => m[1].trim() === sel)?.[2] ?? '';
+    expect(inPortrait('#app')).toMatch(/grid-template-columns\s*:\s*1fr\s*;/);
+    expect(inPortrait('#app')).toMatch(/grid-template-rows\s*:\s*auto\s+1fr\s+auto/);
+    expect(inPortrait('#tools')).toMatch(/grid-row\s*:\s*1\s*;/);
+  });
+
+  it('the canvas is square, sized from its stage container, without object-fit', () => {
+    expect(ruleBody('#stage')).toMatch(/container-type\s*:\s*size/);
+    expect(ruleBody('#pumpkin')).toMatch(/width\s*:\s*min\(100cqw,\s*100cqh\)/);
+    expect(ruleBody('#pumpkin')).toMatch(/aspect-ratio\s*:\s*1\s*\/\s*1/);
+    expect(css).not.toMatch(/object-fit/);
+  });
+
+  it('tool labels have no text-shadow and wrap inside the rail', () => {
+    const tool = ruleBody('#tools [data-scan-action]');
+    expect(css).not.toMatch(/text-shadow\s*:\s*(?!none)/);
+    expect(tool).toMatch(/white-space\s*:\s*normal/);
+  });
+
+  // Requirement 12.2: no opacity dimming on tools.
+  it('never dims tools with opacity', () => {
+    for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      if (m[1].includes('#tools')) expect(m[2]).not.toMatch(/opacity\s*:/);
+    }
+  });
+
   // Requirement 12.7
   it('contains no Ouija-style wording', () => {
     const text = html.toLowerCase();

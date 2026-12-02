@@ -224,5 +224,5 @@ Visual direction: a Halloween scene with high contrast, readable at video size. 
 3. THE Jack SHALL display each Tool_Item label and each status message at a computed font size of at least 32 px.
 4. WHILE an element has `data-scan-active="true"`, THE Jack SHALL display on it a candle-glow highlight with a border or outline of at least 6 px, a yellow-orange colour (hue 40 to 55 degrees, lightness of at least 60%), and a contrast ratio of at least 3:1 against the adjacent pumpkin colour and the page background.
 5. WHEN the highlight moves, THE Jack SHALL show the highlight on exactly one element, never on two.
-6. THE Jack SHALL size the Pumpkin_Canvas to fill the page height below the Tools_Row, so that at a 1280 x 720 viewport no scrollbar appears and the Tools_Row and the whole Pumpkin_Canvas are fully visible.
+6. THE Jack SHALL size the Pumpkin_Canvas to fill the page height beside the Tools_Row (a vertical rail in landscape; a top row in portrait), so that at a 1280 x 720 viewport no scrollbar appears and the Tools_Row and the whole Pumpkin_Canvas are fully visible. _(Amended in docs/DESIGN.md council verdict C5; was "fill the page height below the Tools_Row".)_
 7. THE Jack SHALL contain no planchette graphic, no letter-board or alphabet-arc graphic, and no visible text containing "ouija", "spirit board", "planchette", or "talking board".

@@ -97,7 +97,7 @@ Implement the one-switch pumpkin carver in `apps/jack/` as TypeScript on top of 
   - [x] 3.1 Rewrite `apps/jack/index.html`
     - Add the Tools_Row container, the stage with the Pumpkin_Canvas and an overlay layer for Grid_Row and Cell_Overlay elements, and a status element
     - CSS: near-black page background (relative luminance at most 0.05); tool labels and status text at least 32 px with at least 7:1 contrast; `[data-scan-active="true"]` highlight with an outline of at least 6 px in a yellow-orange colour (hue 40 to 55, lightness at least 60%); transparent overlays
-    - The canvas fills the height below the Tools_Row so 1280x720 shows no scrollbar
+    - The canvas fills the page height beside the Tools_Row (a vertical rail in landscape, a top row in portrait; Requirement 12.6 as amended) so 1280x720 shows no scrollbar
     - No planchette, letter-board, or Ouija text or graphics
     - Load `main.ts` as a module
     - _Requirements: 3.3, 3.4, 12.1, 12.2, 12.3, 12.4, 12.5, 12.6, 12.7_
@@ -149,7 +149,7 @@ Implement the one-switch pumpkin carver in `apps/jack/` as TypeScript on top of 
 - [x] 5. Checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [-] 6. Final verification and commit
+- [x] 6. Final verification and commit
   - Run `npm test` from the repository root and fix any failure until it exits with code 0, including the existing kit and Rapping_Table tests and the new Jack tests
   - Run `npm run build` from the repository root and fix any failure until it exits with code 0
   - Run `git add -A`

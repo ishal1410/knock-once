@@ -292,8 +292,11 @@ export function mountJack(deps: JackDeps): Jack {
   // Realign overlays when the canvas is resized (no timers, no animation frames).
   const RO = (globalThis as { ResizeObserver?: new (cb: () => void) => { observe(el: unknown): void } })
     .ResizeObserver;
+  // The overlay is observed too, so a stage width change realigns even when the canvas size does not change.
   if (typeof RO === 'function' && typeof (canvas as { nodeType?: unknown }).nodeType === 'number') {
-    new RO(() => layoutOverlays()).observe(canvas);
+    const ro = new RO(() => layoutOverlays());
+    ro.observe(canvas);
+    ro.observe(overlay);
   }
 
   const scanner = mountScanner({

@@ -18,7 +18,7 @@ flowchart TB
         grid["grid.ts<br/>(pure: GRID_SIZE, cellKey, parseCellKey,<br/>cellLabel, STENCILS)"]
         render["render.ts<br/>(pure projection: Carve_State -> canvas draw calls)"]
         overlay["overlay.ts<br/>(pure geometry: cell rect from canvas rect + r,c)"]
-        html["index.html<br/>(Pumpkin_Canvas, Tools_Row, Grid_Row containers, CSS)"]
+        html["index.html<br/>(Pumpkin_Canvas, Tools_Row rail, Grid_Row containers, CSS)"]
     end
     subgraph "kit (unchanged)"
         registry["registry.ts<br/>mountScanner, ScanRow, ScanAction"]
@@ -298,7 +298,7 @@ No property was dropped outright; every testable acceptance criterion maps onto 
 - Save flow (`main.ts`): mock-based tests for `toBlob` succeeding (verifies one `createObjectURL`, one anchor click with `download="jack.png"`, one `revokeObjectURL`) and each failure mode (`null`, throw, missing `toBlob`) showing the exact status message and no download side effects (Requirements 9.1–9.7).
 - Mode-toggle/light-toggle visible text and `label` updates reflected on the DOM element itself (Requirement 6.3), checked with a fake-DOM fixture (mirroring `kit/registry.test.ts`'s `installFakeDom`), not a property.
 - Unknown-id passthrough: `window.__knock.run('nope')` throws (Requirement 10.8).
-- CSS/style facts that are fixed values, not functions of input (orange hue range, contrast ratios, font sizes ≥ 32px, highlight border ≥ 6px, canvas fill-height layout, absence of Ouija-related text/graphics): checked by reading computed/declared style values and page text content, per Requirement 12.
+- CSS/style facts that are fixed values, not functions of input (orange hue range, contrast ratios, font sizes ≥ 32px, highlight border ≥ 6px, canvas filling the page height beside the tool rail (Requirement 12.6 as amended: rail in landscape, top row in portrait), absence of Ouija-related text/graphics): checked by reading computed/declared style values and page text content, per Requirement 12.
 - `kit/lint.test.ts` already scans all of `apps/` recursively, so Jack's absence of pointer/mouse/touch/drag handlers and `draggable` is covered automatically once the files exist (Requirement 2.2) — no new lint test needed.
 
 **Property tests** (Vitest + `fast-check`, already a devDependency — no new dependency added) implement each of Properties 1–13 above as a single property-based test per property, each run with a minimum of 100 iterations (`{ numRuns: 100 }`) and each tagged in a comment immediately above the `it(...)` block, matching the pattern already used in `apps/rapping-table/sentence.test.ts`:
