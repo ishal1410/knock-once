@@ -4,6 +4,32 @@ export type SwitchStep = { selector: string; key: string };
 // Compatible with the Trap shape in design.md (report.ts is not yet present).
 export type Trap = { selector: string; switchPath: SwitchStep[] };
 
+/** Query parameters the scan kit controls; they do not identify a page. */
+const TIMING_PARAMS = new Set(['dwell', 'refractory']);
+
+function pageKey(url: string): string {
+  try {
+    const u = new URL(url);
+    const params = [...u.searchParams]
+      .filter(([k]) => !TIMING_PARAMS.has(k))
+      .map(([k, v]) => `${k}=${v}`)
+      .sort()
+      .join('&');
+    return `${u.origin}${u.pathname}?${params}`;
+  } catch {
+    return url;
+  }
+}
+
+/**
+ * The destination URL when going from `from` to `to` leaves the page (a different
+ * origin, path or query other than dwell/refractory), else null. Hash changes stay on the page.
+ * An action that does this is an exit: it is never explored beyond.
+ */
+export function exitDestination(from: string, to: string): string | null {
+  return pageKey(from) === pageKey(to) ? null : to;
+}
+
 export type KitState = { screen: string | undefined; actionIds: string[] };
 
 export function stateKey(state: KitState): string {

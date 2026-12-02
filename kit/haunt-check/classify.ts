@@ -24,7 +24,9 @@ export function digestsEqual(a: StateDigest, b: StateDigest): boolean {
   return ak.every((k, i) => k === bk[i] && a.ariaValues[k] === b.ariaValues[k]);
 }
 
-export function classifyKit(switchOk: boolean, matches: boolean): OpClass {
+/** `navigated`: the switch activated the action and the page navigated to another URL (an exit). */
+export function classifyKit(switchOk: boolean, matches: boolean, navigated = false): OpClass {
+  if (switchOk && navigated) return 'PASS';
   return switchOk && matches ? 'PASS' : 'FAIL-UNREACHABLE';
 }
 

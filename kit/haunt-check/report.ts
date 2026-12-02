@@ -21,6 +21,8 @@ export type OperationRecord = {
   scanSteps: number;
   /** Why the class is INCONCLUSIVE, when known. */
   reason?: string;
+  /** Set when activating the operation navigated to another URL (an exit). */
+  destination?: string;
 };
 
 export type Report = {

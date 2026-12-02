@@ -49,6 +49,13 @@ describe('classifyKit', () => {
   it('5.4: FAIL-UNREACHABLE when selection failed', () => {
     expect(classifyKit(false, true)).toBe('FAIL-UNREACHABLE');
   });
+  it('navigation exit: PASS when the switch activated the action and the page navigated, whatever the oracle says', () => {
+    expect(classifyKit(true, false, true)).toBe('PASS');
+    expect(classifyKit(true, true, true)).toBe('PASS');
+  });
+  it('navigation exit: a failed selection stays FAIL-UNREACHABLE even if the page navigated', () => {
+    expect(classifyKit(false, false, true)).toBe('FAIL-UNREACHABLE');
+  });
 });
 
 describe('classifyPage', () => {

@@ -1,7 +1,26 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { stateKey, findTraps } from './kit-search.ts';
+import { stateKey, findTraps, exitDestination } from './kit-search.ts';
 import type { KitEdge } from './kit-search.ts';
+
+describe('exitDestination', () => {
+  const app = 'http://127.0.0.1:4000/apps/jack/index.html?dwell=60';
+  it('returns the destination when the path differs', () => {
+    expect(exitDestination(app, 'http://127.0.0.1:4000/index.html')).toBe('http://127.0.0.1:4000/index.html');
+    expect(exitDestination(app, 'http://127.0.0.1:4000/apps/rapping-table/index.html?dwell=60')).not.toBeNull();
+  });
+  it('returns the destination when the origin differs', () => {
+    expect(exitDestination(app, 'http://example.com/apps/jack/index.html?dwell=60')).not.toBeNull();
+  });
+  it('is null for the same page, a hash change, or a different dwell or refractory', () => {
+    expect(exitDestination(app, app)).toBeNull();
+    expect(exitDestination(app, app + '#top')).toBeNull();
+    expect(exitDestination(app, 'http://127.0.0.1:4000/apps/jack/index.html?dwell=500&refractory=10')).toBeNull();
+  });
+  it('is not null when another query parameter differs', () => {
+    expect(exitDestination(app, 'http://127.0.0.1:4000/apps/jack/index.html?dwell=60&x=1')).not.toBeNull();
+  });
+});
 
 describe('kit-search', () => {
   // Feature: haunt-check, Property 3: State key identifies kit states

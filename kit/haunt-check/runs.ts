@@ -2,6 +2,7 @@ import type { Page } from 'playwright-core';
 import type { StateDigest } from './classify.ts';
 import type { DiscoveredOp } from './discover.ts';
 import type { SwitchStep, Trap } from './report.ts';
+import { trackNavigation } from './nav.ts';
 
 // In-page code is passed as strings so this file needs no DOM typings.
 
@@ -138,7 +139,14 @@ const TARGET_FOCUSED_FN = (selector: string): string => `(() => {
 export async function switchRun(
   page: Page,
   op: DiscoveredOp,
-): Promise<{ digest: StateDigest; switchPath: SwitchStep[]; tabCount: number; reached: boolean }> {
+): Promise<{
+  digest: StateDigest;
+  switchPath: SwitchStep[];
+  tabCount: number;
+  reached: boolean;
+  /** Destination URL when Enter or Space navigated the page to another URL (an exit), else null. */
+  navigated: string | null;
+}> {
   const switchPath: SwitchStep[] = [];
   const count = (await page.evaluate(FOCUSABLE_COUNT_EXPRESSION)) as number;
   const limit = count + 2;
@@ -151,17 +159,76 @@ export async function switchRun(
     switchPath.push({ selector: sel ?? 'body', key: 'Tab' });
     focused = (await page.evaluate(TARGET_FOCUSED_FN(op.selector))) as boolean;
   }
-  if (!focused) return { digest: await digestPage(page), switchPath, tabCount, reached: false };
+  if (!focused) return { digest: await digestPage(page), switchPath, tabCount, reached: false, navigated: null };
 
   const before = await digestPage(page);
   const active = ((await page.evaluate(ACTIVE_SELECTOR_EXPRESSION)) as string | null) ?? op.selector;
+  const nav = trackNavigation(page);
   for (const key of ['Enter', ' ']) {
     await page.keyboard.press(key);
     switchPath.push({ selector: active, key });
-    const after = await digestPage(page);
-    if (JSON.stringify(after) !== JSON.stringify(before)) return { digest: after, switchPath, tabCount, reached: true };
+    let after: StateDigest;
+    try {
+      after = await digestPage(page);
+    } catch (err) {
+      // The context is destroyed by a navigation: that is an exit, not an error.
+      const dest = await nav.wait(NAV_WAIT_MS);
+      if (dest === null) throw err;
+      return { digest: before, switchPath, tabCount, reached: true, navigated: dest };
+    }
+    const left = nav.destination();
+    if (left !== null) return { digest: before, switchPath, tabCount, reached: true, navigated: left };
+    if (JSON.stringify(after) !== JSON.stringify(before)) {
+      return { digest: after, switchPath, tabCount, reached: true, navigated: null };
+    }
+    // No visible effect yet: a navigation may still be committing.
+    const late = await nav.wait(NAV_GRACE_MS);
+    if (late !== null) return { digest: before, switchPath, tabCount, reached: true, navigated: late };
   }
-  return { digest: before, switchPath, tabCount, reached: true };
+  return { digest: before, switchPath, tabCount, reached: true, navigated: null };
+}
+
+/** How long to wait for a navigation known to be under way. */
+const NAV_WAIT_MS = 2000;
+/** How long to wait for a navigation after a key had no visible effect. */
+const NAV_GRACE_MS = 150;
+
+/**
+ * Operate `op` with the mouse and report whether the page left for another URL.
+ * Returns null when the click itself failed and no navigation happened.
+ */
+export async function pointerRunNav(
+  page: Page,
+  op: DiscoveredOp,
+): Promise<{ after: StateDigest | null; navigated: string | null } | null> {
+  const nav = trackNavigation(page);
+  let after: StateDigest | null = null;
+  try {
+    after = await pointerRun(page, op);
+  } catch (err) {
+    const dest = await nav.wait(NAV_WAIT_MS);
+    if (dest === null) return null;
+    return { after: null, navigated: dest };
+  }
+  const left = nav.destination() ?? (await nav.wait(NAV_GRACE_MS));
+  return { after, navigated: left };
+}
+
+/** Extra-keys run that survives the page leaving: a navigation counts as a change (`navigated`). */
+export async function extraKeysRunNav(
+  page: Page,
+  op: DiscoveredOp,
+): Promise<{ before: StateDigest; after: StateDigest; navigated: string | null }> {
+  const nav = trackNavigation(page);
+  const before = await digestPage(page);
+  try {
+    const r = await extraKeysRun(page, op);
+    return { ...r, navigated: nav.destination() };
+  } catch (err) {
+    const dest = await nav.wait(NAV_WAIT_MS);
+    if (dest === null) throw err;
+    return { before, after: before, navigated: dest };
+  }
 }
 
 /**

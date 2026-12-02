@@ -83,7 +83,10 @@ async function main(): Promise<number> {
     await writeFile(outPath, JSON.stringify(report, null, 2) + '\n', 'utf8');
 
     for (const op of report.operations) {
-      console.log(`${op.id}\t${op.class}\t${op.selector}\t${op.scanSteps}`);
+      console.log(
+        `${op.id}\t${op.class}\t${op.selector}\t${op.scanSteps}` +
+          (op.destination !== undefined ? `\t-> ${op.destination}` : ''),
+      );
     }
     for (const trap of report.traps) {
       console.log(`TRAP\t${trap.selector}\t${trap.switchPath.length} step(s)`);

@@ -5,6 +5,7 @@ import { freshPage } from './browser.ts';
 import { classifyKit } from './classify.ts';
 import { createFrontier, findTraps, stateKey } from './kit-search.ts';
 import type { KitEdge, KitState } from './kit-search.ts';
+import { trackNavigation } from './nav.ts';
 import type { OperationRecord, SwitchStep, Trap } from './report.ts';
 import { switchSelectAction } from './switch-select.ts';
 
@@ -78,7 +79,48 @@ async function replaySwitch(page: Page, path: string[], scanBudget: number): Pro
 
 async function replayOracle(page: Page, path: string[]): Promise<void> {
   for (const id of path) {
-    await page.evaluate((i) => (window as unknown as { __knock: any }).__knock.run(i), id);
+    await runOracle(page, id);
+  }
+}
+
+const runOracle = (page: Page, id: string): Promise<unknown> =>
+  page.evaluate((i) => (window as unknown as { __knock: any }).__knock.run(i), id);
+
+/** How long to wait for a navigation that is known or expected to happen. */
+const NAV_WAIT_MS = 2000;
+
+/**
+ * Oracle run on a fresh page: replay `path`, then run `actionId` directly.
+ * An action that navigates ends in `destination` and no observation.
+ */
+async function oracleRun(
+  browser: Browser,
+  url: string,
+  path: string[],
+  actionId: string,
+): Promise<{ observed: Observed | null; destination: string | null }> {
+  const page = await freshPage(browser, url);
+  try {
+    await replayOracle(page, path);
+    const nav = trackNavigation(page);
+    try {
+      await runOracle(page, actionId);
+    } catch (err) {
+      // A navigation destroys the context mid-evaluate; that is the exit, not an error.
+      if ((await nav.wait(NAV_WAIT_MS)) === null) throw err;
+    }
+    await sleep(SETTLE_MS);
+    const destination = nav.destination();
+    if (destination !== null) return { observed: null, destination };
+    try {
+      return { observed: await observe(page), destination: null };
+    } catch (err) {
+      const late = await nav.wait(NAV_WAIT_MS);
+      if (late === null) throw err;
+      return { observed: null, destination: late };
+    }
+  } finally {
+    await closePage(page);
   }
 }
 
@@ -112,15 +154,29 @@ export async function runKitMode(browser: Browser, baseUrl: string, opts: KitRun
       const fullPath = [...node.path, actionId];
       const opId = fullPath.join(' > ');
       const selector = selectorFor(actionId);
-      const record = (cls: OperationRecord['class'], scanSteps: number): void => {
+      const record = (cls: OperationRecord['class'], scanSteps: number, destination?: string): void => {
         if (scanSteps > worstScanSteps) worstScanSteps = scanSteps;
-        operations.push({ id: opId, class: cls, selector, switchPath: stepsFor(fullPath), scanSteps });
-        log(`${opId}\t${cls}\t${selector}\t${scanSteps}`);
+        const rec: OperationRecord = { id: opId, class: cls, selector, switchPath: stepsFor(fullPath), scanSteps };
+        if (destination !== undefined) rec.destination = destination;
+        operations.push(rec);
+        log(`${opId}\t${cls}\t${selector}\t${scanSteps}${destination !== undefined ? `\t-> ${destination}` : ''}`);
       };
 
-      // Switch run on a fresh page: replay the path, then select the action.
+      // Oracle run first, on a fresh page: same path, direct run(). It also says whether the action navigates.
+      let oracle: Observed | null = null;
+      let oracleDestination: string | null = null;
+      try {
+        const o = await oracleRun(browser, url, node.path, actionId);
+        oracle = o.observed;
+        oracleDestination = o.destination;
+      } catch (err) {
+        log(`${opId}: oracle run error: ${(err as Error).message}`);
+      }
+
+      // Switch run on another fresh page: replay the path, then select the action.
       let switchPage: Page | null = null;
       let switched: Observed | null = null;
+      let switchDestination: string | null = null;
       let scanSteps = 0;
       try {
         switchPage = await freshPage(browser, url);
@@ -129,6 +185,7 @@ export async function runKitMode(browser: Browser, baseUrl: string, opts: KitRun
           record('FAIL-UNREACHABLE', 0);
           continue;
         }
+        const nav = trackNavigation(switchPage);
         const sel = await switchSelectAction(switchPage, actionId, scanBudget);
         scanSteps = sel.scanSteps;
         if (!sel.ok) {
@@ -136,7 +193,16 @@ export async function runKitMode(browser: Browser, baseUrl: string, opts: KitRun
           continue;
         }
         await sleep(SETTLE_MS);
-        switched = await observe(switchPage);
+        // When the oracle navigated, the switch must too: give the navigation time to start.
+        switchDestination = nav.destination() ?? (oracleDestination !== null ? await nav.wait(NAV_WAIT_MS) : null);
+        if (switchDestination === null) {
+          try {
+            switched = await observe(switchPage);
+          } catch (err) {
+            switchDestination = await nav.wait(NAV_WAIT_MS);
+            if (switchDestination === null) throw err;
+          }
+        }
       } catch (err) {
         log(`${opId}: switch run error: ${(err as Error).message}`);
         record('FAIL-UNREACHABLE', scanSteps);
@@ -145,18 +211,14 @@ export async function runKitMode(browser: Browser, baseUrl: string, opts: KitRun
         if (switchPage) await closePage(switchPage);
       }
 
-      // Oracle run on another fresh page: same path, direct run().
-      let oracle: Observed | null = null;
-      let oraclePage: Page | null = null;
-      try {
-        oraclePage = await freshPage(browser, url);
-        await replayOracle(oraclePage, fullPath);
-        await sleep(SETTLE_MS);
-        oracle = await observe(oraclePage);
-      } catch (err) {
-        log(`${opId}: oracle run error: ${(err as Error).message}`);
-      } finally {
-        if (oraclePage) await closePage(oraclePage);
+      // The switch activated the action and the page left: an exit. Never explore beyond it.
+      if (switchDestination !== null) {
+        record(classifyKit(true, false, true), scanSteps, switchDestination);
+        continue;
+      }
+      if (switched === null) {
+        record('FAIL-UNREACHABLE', scanSteps);
+        continue;
       }
 
       const matches = oracle !== null && oracle.snapshot === switched.snapshot && oracle.screen === switched.screen;

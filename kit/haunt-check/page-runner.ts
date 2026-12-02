@@ -11,7 +11,7 @@ import type { DiscoveredOp } from './discover.ts';
 import { explorePage } from './page-explore.ts';
 import type { Outcome } from './page-explore.ts';
 import type { OperationRecord, SwitchStep, Trap } from './report.ts';
-import { digestPage, extraKeysRun, isLive, pointerRun, switchRun, tabCycleCheck } from './runs.ts';
+import { digestPage, extraKeysRunNav, isLive, pointerRunNav, switchRun, tabCycleCheck } from './runs.ts';
 
 export type PageRunOptions = {
   /** Dwell in ms recorded in the report. Defaults to 1000. */
@@ -42,7 +42,7 @@ export const DEFAULT_PAGE_BUDGET_MS = 150_000;
 /** Per-action timeout so a disabled or covered element fails fast instead of waiting 30 s. */
 export const ACTION_TIMEOUT_MS = 2000;
 
-type Detail = { switchPath: SwitchStep[]; scanSteps: number };
+type Detail = { switchPath: SwitchStep[]; scanSteps: number; destination?: string };
 
 /** Run `fn` on a fresh page and always close its context afterwards. */
 async function withFreshPage<T>(browser: Browser, url: string, fn: (page: Page) => Promise<T>): Promise<T> {
@@ -92,11 +92,8 @@ export async function runPageMode(browser: Browser, url: string, opts: PageRunOp
       await replay(p, prefix);
       if (!(await isLive(p, op))) return null;
       const before = await digestPage(p);
-      try {
-        return { before, after: await pointerRun(p, op) };
-      } catch {
-        return null;
-      }
+      const r = await pointerRunNav(p, op);
+      return r === null ? null : { before, after: r.after ?? before, navigated: r.navigated };
     });
     if (pointer === null) return { live: false };
 
@@ -109,19 +106,29 @@ export async function runPageMode(browser: Browser, url: string, opts: PageRunOp
     });
     const extra = await withFreshPage(browser, url, async (p) => {
       await replay(p, prefix);
-      return extraKeysRun(p, op);
+      return extraKeysRunNav(p, op);
     });
 
-    const pointerChanged = !digestsEqual(pointer.after, pointer.before);
+    // Leaving for another URL counts as a state change for each run.
+    const pointerChanged = pointer.navigated !== null || !digestsEqual(pointer.after, pointer.before);
     // If the switch could not even focus the element, it had no effect, whatever the page did meanwhile.
-    const switchChanged = sw.reached && !digestsEqual(sw.digest, sw.before);
-    const extraKeysChanged = !digestsEqual(extra.after, extra.before);
+    const switchChanged = sw.reached && (sw.navigated !== null || !digestsEqual(sw.digest, sw.before));
+    const extraKeysChanged = extra.navigated !== null || !digestsEqual(extra.after, extra.before);
     const cls = classifyPage(op.kind, pointerChanged, switchChanged, extraKeysChanged, op.staticPointerOnly === true);
+    const detail: Detail = {
+      switchPath: [...sw.pre.switchPath, ...sw.switchPath],
+      scanSteps: sw.pre.scanSteps + sw.tabCount,
+    };
+    // An exit: the switch navigated away. Report the destination and never explore beyond it.
+    if (sw.navigated !== null && cls === 'PASS') {
+      detail.destination = sw.navigated;
+      return { live: true, cls, nextKey: null, detail };
+    }
     return {
       live: true,
       cls,
       nextKey: switchChanged ? digestKey(sw.digest) : null,
-      detail: { switchPath: [...sw.pre.switchPath, ...sw.switchPath], scanSteps: sw.pre.scanSteps + sw.tabCount },
+      detail,
       reason: cls === 'INCONCLUSIVE' ? 'no state change seen with pointer or switch' : undefined,
     };
   };
@@ -161,6 +168,7 @@ export async function runPageMode(browser: Browser, url: string, opts: PageRunOp
       scanSteps: r.detail?.scanSteps ?? 0,
     };
     if (r.reason !== undefined) rec.reason = r.reason;
+    if (r.detail?.destination !== undefined) rec.destination = r.detail.destination;
     return rec;
   });
   let worstScanSteps = 0;

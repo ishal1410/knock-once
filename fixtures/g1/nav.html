@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Navigation fixture</title>
+</head>
+<body>
+<h1>Navigation fixture</h1>
+<button id="count" type="button">Count 0</button>
+<a id="away" href="nav-away.html">Go away</a>
+<script>
+(function () {
+  var n = 0;
+  var b = document.getElementById('count');
+  b.addEventListener('click', function () { n++; b.textContent = 'Count ' + n; });
+  // A link-style action: activating it leaves this page for another URL.
+  document.getElementById('away').addEventListener('click', function () { document.title = 'leaving'; });
+})();
+</script>
+</body>
+</html>
