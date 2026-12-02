@@ -1,0 +1,408 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Install `playwright-core` as a dev dependency": [
+      {
+        "executionId": "f3d99fe7-090b-4bb3-9a60-4493d57260d5",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168645572
+      },
+      {
+        "executionId": "f3d99fe7-090b-4bb3-9a60-4493d57260d5",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168653442
+      },
+      {
+        "executionId": "f3d99fe7-090b-4bb3-9a60-4493d57260d5",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168687388
+      }
+    ],
+    "1.2 Create `kit/haunt-check/args.ts`": [
+      {
+        "executionId": "f3d99fe7-090b-4bb3-9a60-4493d57260d5",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168645652
+      },
+      {
+        "executionId": "f3d99fe7-090b-4bb3-9a60-4493d57260d5",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168653555
+      },
+      {
+        "executionId": "f3d99fe7-090b-4bb3-9a60-4493d57260d5",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168687691
+      }
+    ],
+    "2.1 Create `kit/haunt-check/report.ts`": [
+      {
+        "executionId": "f3d99fe7-090b-4bb3-9a60-4493d57260d5",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168645740
+      },
+      {
+        "executionId": "f3d99fe7-090b-4bb3-9a60-4493d57260d5",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168691042
+      },
+      {
+        "executionId": "f3d99fe7-090b-4bb3-9a60-4493d57260d5",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168748567
+      }
+    ],
+    "3.1 Create `kit/haunt-check/kit-search.ts`": [
+      {
+        "executionId": "f3d99fe7-090b-4bb3-9a60-4493d57260d5",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168645818
+      },
+      {
+        "executionId": "f3d99fe7-090b-4bb3-9a60-4493d57260d5",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168691135
+      },
+      {
+        "executionId": "f3d99fe7-090b-4bb3-9a60-4493d57260d5",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168748801
+      }
+    ],
+    "4.1 Create `kit/haunt-check/classify.ts`": [
+      {
+        "executionId": "f3d99fe7-090b-4bb3-9a60-4493d57260d5",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168645909
+      },
+      {
+        "executionId": "f3d99fe7-090b-4bb3-9a60-4493d57260d5",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168691369
+      },
+      {
+        "executionId": "f3d99fe7-090b-4bb3-9a60-4493d57260d5",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168749000
+      }
+    ],
+    "5. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "f3d99fe7-090b-4bb3-9a60-4493d57260d5",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168645993
+      },
+      {
+        "executionId": "f3d99fe7-090b-4bb3-9a60-4493d57260d5",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168756131
+      },
+      {
+        "executionId": "ac6bf352-13de-4f7d-ab41-642fcba19f1f",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796170923908
+      }
+    ],
+    "6.1 Create `kit/haunt-check/server.ts`": [
+      {
+        "executionId": "f3d99fe7-090b-4bb3-9a60-4493d57260d5",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168646080
+      },
+      {
+        "executionId": "f3d99fe7-090b-4bb3-9a60-4493d57260d5",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168755065
+      },
+      {
+        "executionId": "ac6bf352-13de-4f7d-ab41-642fcba19f1f",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168845382
+      },
+      {
+        "executionId": "ac6bf352-13de-4f7d-ab41-642fcba19f1f",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168914340
+      }
+    ],
+    "6.2 Create `kit/haunt-check/browser.ts`": [
+      {
+        "executionId": "f3d99fe7-090b-4bb3-9a60-4493d57260d5",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168646177
+      },
+      {
+        "executionId": "f3d99fe7-090b-4bb3-9a60-4493d57260d5",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168755156
+      },
+      {
+        "executionId": "ac6bf352-13de-4f7d-ab41-642fcba19f1f",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168914996
+      },
+      {
+        "executionId": "ac6bf352-13de-4f7d-ab41-642fcba19f1f",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168940437
+      }
+    ],
+    "6.3 Create `kit/haunt-check/detect.ts`": [
+      {
+        "executionId": "f3d99fe7-090b-4bb3-9a60-4493d57260d5",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168646256
+      },
+      {
+        "executionId": "f3d99fe7-090b-4bb3-9a60-4493d57260d5",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168756018
+      },
+      {
+        "executionId": "ac6bf352-13de-4f7d-ab41-642fcba19f1f",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168915436
+      },
+      {
+        "executionId": "ac6bf352-13de-4f7d-ab41-642fcba19f1f",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168940013
+      }
+    ],
+    "7.1 Create `kit/haunt-check/switch-select.ts`": [
+      {
+        "executionId": "f3d99fe7-090b-4bb3-9a60-4493d57260d5",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168646343
+      },
+      {
+        "executionId": "ac6bf352-13de-4f7d-ab41-642fcba19f1f",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168942772
+      },
+      {
+        "executionId": "ac6bf352-13de-4f7d-ab41-642fcba19f1f",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796170686737
+      }
+    ],
+    "8.1 Create `kit/haunt-check/kit-runner.ts`": [
+      {
+        "executionId": "f3d99fe7-090b-4bb3-9a60-4493d57260d5",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168646423
+      },
+      {
+        "executionId": "ac6bf352-13de-4f7d-ab41-642fcba19f1f",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796170688876
+      },
+      {
+        "executionId": "ac6bf352-13de-4f7d-ab41-642fcba19f1f",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796170754255
+      }
+    ],
+    "9.1 Create `kit/haunt-check/discover.ts`": [
+      {
+        "executionId": "f3d99fe7-090b-4bb3-9a60-4493d57260d5",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168646500
+      },
+      {
+        "executionId": "ac6bf352-13de-4f7d-ab41-642fcba19f1f",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168943157
+      },
+      {
+        "executionId": "ac6bf352-13de-4f7d-ab41-642fcba19f1f",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796170686247
+      }
+    ],
+    "9.2 Create `kit/haunt-check/runs.ts`": [
+      {
+        "executionId": "f3d99fe7-090b-4bb3-9a60-4493d57260d5",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168646605
+      },
+      {
+        "executionId": "ac6bf352-13de-4f7d-ab41-642fcba19f1f",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796170689361
+      },
+      {
+        "executionId": "ac6bf352-13de-4f7d-ab41-642fcba19f1f",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796170753778
+      }
+    ],
+    "9.3 Create `kit/haunt-check/page-runner.ts`": [
+      {
+        "executionId": "f3d99fe7-090b-4bb3-9a60-4493d57260d5",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168646700
+      },
+      {
+        "executionId": "ac6bf352-13de-4f7d-ab41-642fcba19f1f",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796170756276
+      },
+      {
+        "executionId": "ac6bf352-13de-4f7d-ab41-642fcba19f1f",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796170798843
+      }
+    ],
+    "10. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "f3d99fe7-090b-4bb3-9a60-4493d57260d5",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168646770
+      },
+      {
+        "executionId": "ac6bf352-13de-4f7d-ab41-642fcba19f1f",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796170799858
+      }
+    ],
+    "11.1 Create `kit/ghost/ghost.js` (only if it does not already exist)": [
+      {
+        "executionId": "f3d99fe7-090b-4bb3-9a60-4493d57260d5",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168646850
+      },
+      {
+        "executionId": "ac6bf352-13de-4f7d-ab41-642fcba19f1f",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796170756805
+      },
+      {
+        "executionId": "ac6bf352-13de-4f7d-ab41-642fcba19f1f",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796170799520
+      }
+    ],
+    "11.2 Create `kit/haunt-check/ghost-replay.ts`": [
+      {
+        "executionId": "f3d99fe7-090b-4bb3-9a60-4493d57260d5",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168646932
+      },
+      {
+        "executionId": "ac6bf352-13de-4f7d-ab41-642fcba19f1f",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796170801566
+      },
+      {
+        "executionId": "ac6bf352-13de-4f7d-ab41-642fcba19f1f",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796170832868
+      }
+    ],
+    "11.3 Create `kit/haunt-check/cli.ts`": [
+      {
+        "executionId": "f3d99fe7-090b-4bb3-9a60-4493d57260d5",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168647010
+      },
+      {
+        "executionId": "ac6bf352-13de-4f7d-ab41-642fcba19f1f",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796170835056
+      },
+      {
+        "executionId": "ac6bf352-13de-4f7d-ab41-642fcba19f1f",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796170915580
+      }
+    ],
+    "12. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "f3d99fe7-090b-4bb3-9a60-4493d57260d5",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168647090
+      },
+      {
+        "executionId": "ac6bf352-13de-4f7d-ab41-642fcba19f1f",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796170916096
+      }
+    ],
+    "13. Final verification and commit": [
+      {
+        "executionId": "f3d99fe7-090b-4bb3-9a60-4493d57260d5",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168647161
+      },
+      {
+        "executionId": "ac6bf352-13de-4f7d-ab41-642fcba19f1f",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796170924149
+      }
+    ],
+    "1. Project setup and pure argument parsing": [
+      {
+        "executionId": "f3d99fe7-090b-4bb3-9a60-4493d57260d5",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168687758
+      }
+    ],
+    "2. Pure report shape and round trip": [
+      {
+        "executionId": "f3d99fe7-090b-4bb3-9a60-4493d57260d5",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168748682
+      }
+    ],
+    "3. Pure kit-mode state search": [
+      {
+        "executionId": "f3d99fe7-090b-4bb3-9a60-4493d57260d5",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168748885
+      }
+    ],
+    "4. Pure classification logic": [
+      {
+        "executionId": "f3d99fe7-090b-4bb3-9a60-4493d57260d5",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168749088
+      }
+    ],
+    "6. Static server and browser launch": [
+      {
+        "executionId": "ac6bf352-13de-4f7d-ab41-642fcba19f1f",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796168940487
+      }
+    ],
+    "7. Switch-timed selection in kit mode": [
+      {
+        "executionId": "ac6bf352-13de-4f7d-ab41-642fcba19f1f",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796170686829
+      }
+    ],
+    "8. Kit-mode runner and wiring": [
+      {
+        "executionId": "ac6bf352-13de-4f7d-ab41-642fcba19f1f",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796170754342
+      }
+    ],
+    "9. Operation discovery and page-mode runs": [
+      {
+        "executionId": "ac6bf352-13de-4f7d-ab41-642fcba19f1f",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796170799109
+      }
+    ],
+    "11. Ghost replay and CLI assembly": [
+      {
+        "executionId": "ac6bf352-13de-4f7d-ab41-642fcba19f1f",
+        "chatSessionId": "sess_0df123b9-5c68-4471-bdfa-fe3e308ec3cf",
+        "timestamp": 1796170915753
+      }
+    ]
+  }
+}

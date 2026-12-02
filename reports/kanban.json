@@ -1,0 +1,370 @@
+{
+  "target": "fixtures/g1/kanban.html",
+  "mode": "page",
+  "dwellMs": 1000,
+  "ok": false,
+  "worstScanSteps": 8,
+  "operations": [
+    {
+      "id": "drag:#board",
+      "class": "PASS",
+      "selector": "#board",
+      "switchPath": [
+        {
+          "selector": "#newTitle",
+          "key": "Tab"
+        },
+        {
+          "selector": "#addForm > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "#board > section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "#board > section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(3) > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "#board > section:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "#board > section:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(2) > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "body",
+          "key": "Tab"
+        },
+        {
+          "selector": "#newTitle",
+          "key": "Tab"
+        }
+      ],
+      "scanSteps": 8
+    },
+    {
+      "id": "click:#board",
+      "class": "PASS",
+      "selector": "#board",
+      "switchPath": [
+        {
+          "selector": "#newTitle",
+          "key": "Tab"
+        },
+        {
+          "selector": "#addForm > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "#board > section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "#board > section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(3) > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "#board > section:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "#board > section:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(2) > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "body",
+          "key": "Tab"
+        },
+        {
+          "selector": "#newTitle",
+          "key": "Tab"
+        }
+      ],
+      "scanSteps": 8
+    },
+    {
+      "id": "drag:#board > section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2)",
+      "class": "FAIL-DRAG-ONLY",
+      "selector": "#board > section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2)",
+      "switchPath": [
+        {
+          "selector": "#newTitle",
+          "key": "Tab"
+        },
+        {
+          "selector": "#addForm > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "#board > section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "#board > section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(3) > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "#board > section:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "#board > section:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(2) > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "body",
+          "key": "Tab"
+        },
+        {
+          "selector": "#newTitle",
+          "key": "Tab"
+        }
+      ],
+      "scanSteps": 8
+    },
+    {
+      "id": "click:#board > section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > button:nth-of-type(1)",
+      "class": "PASS",
+      "selector": "#board > section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > button:nth-of-type(1)",
+      "switchPath": [
+        {
+          "selector": "#newTitle",
+          "key": "Tab"
+        },
+        {
+          "selector": "#addForm > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "#board > section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "#board > section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > button:nth-of-type(1)",
+          "key": "Enter"
+        }
+      ],
+      "scanSteps": 3
+    },
+    {
+      "id": "drag:#board > section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(3)",
+      "class": "FAIL-DRAG-ONLY",
+      "selector": "#board > section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(3)",
+      "switchPath": [
+        {
+          "selector": "#newTitle",
+          "key": "Tab"
+        },
+        {
+          "selector": "#addForm > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "#board > section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "#board > section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(3) > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "#board > section:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "#board > section:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(2) > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "body",
+          "key": "Tab"
+        },
+        {
+          "selector": "#newTitle",
+          "key": "Tab"
+        }
+      ],
+      "scanSteps": 8
+    },
+    {
+      "id": "click:#board > section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(3) > button:nth-of-type(1)",
+      "class": "PASS",
+      "selector": "#board > section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(3) > button:nth-of-type(1)",
+      "switchPath": [
+        {
+          "selector": "#newTitle",
+          "key": "Tab"
+        },
+        {
+          "selector": "#addForm > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "#board > section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "#board > section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(3) > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "#board > section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(3) > button:nth-of-type(1)",
+          "key": "Enter"
+        }
+      ],
+      "scanSteps": 4
+    },
+    {
+      "id": "drag:#board > section:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2)",
+      "class": "FAIL-DRAG-ONLY",
+      "selector": "#board > section:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2)",
+      "switchPath": [
+        {
+          "selector": "#newTitle",
+          "key": "Tab"
+        },
+        {
+          "selector": "#addForm > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "#board > section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "#board > section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(3) > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "#board > section:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "#board > section:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(2) > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "body",
+          "key": "Tab"
+        },
+        {
+          "selector": "#newTitle",
+          "key": "Tab"
+        }
+      ],
+      "scanSteps": 8
+    },
+    {
+      "id": "click:#board > section:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > button:nth-of-type(1)",
+      "class": "PASS",
+      "selector": "#board > section:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > button:nth-of-type(1)",
+      "switchPath": [
+        {
+          "selector": "#newTitle",
+          "key": "Tab"
+        },
+        {
+          "selector": "#addForm > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "#board > section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "#board > section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(3) > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "#board > section:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "#board > section:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > button:nth-of-type(1)",
+          "key": "Enter"
+        }
+      ],
+      "scanSteps": 5
+    },
+    {
+      "id": "drag:#board > section:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(2)",
+      "class": "FAIL-DRAG-ONLY",
+      "selector": "#board > section:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(2)",
+      "switchPath": [
+        {
+          "selector": "#newTitle",
+          "key": "Tab"
+        },
+        {
+          "selector": "#addForm > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "#board > section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "#board > section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(3) > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "#board > section:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "#board > section:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(2) > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "body",
+          "key": "Tab"
+        },
+        {
+          "selector": "#newTitle",
+          "key": "Tab"
+        }
+      ],
+      "scanSteps": 8
+    },
+    {
+      "id": "click:#board > section:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(2) > button:nth-of-type(1)",
+      "class": "PASS",
+      "selector": "#board > section:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(2) > button:nth-of-type(1)",
+      "switchPath": [
+        {
+          "selector": "#newTitle",
+          "key": "Tab"
+        },
+        {
+          "selector": "#addForm > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "#board > section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "#board > section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(3) > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "#board > section:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "#board > section:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(2) > button:nth-of-type(1)",
+          "key": "Tab"
+        },
+        {
+          "selector": "#board > section:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(2) > button:nth-of-type(1)",
+          "key": "Enter"
+        }
+      ],
+      "scanSteps": 6
+    }
+  ],
+  "traps": []
+}
