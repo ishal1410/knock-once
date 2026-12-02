@@ -13,11 +13,33 @@ import {
 } from './layout.ts';
 
 export const PLACEHOLDER_TEXT = 'Knock to start typing';
+export const NAV_ROW_ID = 'nav';
+export const SENTENCE_KEY = 'knock.sentence';
+/** Only text the letter keys can produce is restored from storage. */
+const RESTORABLE = /^[a-z ]*$/;
+
+export type StorageLike = {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+};
+
+/** Current `location.search`, or '' when there is no location. */
+function currentSearch(): string {
+  try {
+    return String((globalThis as { location?: { search?: unknown } }).location?.search ?? '');
+  } catch {
+    return '';
+  }
+}
 
 export type RappingTableDeps = {
   document: Document;
   speechService: SpeechServiceLike | undefined;
   utteranceCtor: (new (text: string) => unknown) | undefined;
+  /** Called with the Home link; main.ts passes location.assign. Defaults to doing nothing. */
+  navigate?: (href: string) => void;
+  /** Keeps the sentence across a visit to Home; main.ts passes sessionStorage. */
+  storage?: StorageLike;
   /** Optional overrides; default to elements with id text-bar / spoken-banner / rows. */
   textBar?: HTMLElement;
   banner?: HTMLElement;
@@ -44,10 +66,28 @@ export function mountRappingTable(deps: RappingTableDeps): RappingTable {
   const banner = deps.banner ?? byId(doc, 'spoken-banner');
   const rowsContainer = deps.rowsContainer ?? byId(doc, 'rows');
 
-  let state: { sentence: string } = { sentence: '' };
+  function restoreSentence(): string {
+    try {
+      const saved = deps.storage?.getItem(SENTENCE_KEY);
+      return typeof saved === 'string' && RESTORABLE.test(saved) ? saved : '';
+    } catch {
+      return '';
+    }
+  }
+
+  function persistSentence(): void {
+    try {
+      deps.storage?.setItem(SENTENCE_KEY, state.sentence);
+    } catch {
+      // Storage can be blocked; the sentence then lasts for this page only.
+    }
+  }
+
+  let state: { sentence: string } = { sentence: restoreSentence() };
   let bannerText = '';
 
   function render(): void {
+    persistSentence();
     const empty = state.sentence === '';
     textBar.textContent = empty ? PLACEHOLDER_TEXT : state.sentence;
     textBar.setAttribute('data-empty', empty ? 'true' : 'false');
@@ -128,6 +168,13 @@ export function mountRappingTable(deps: RappingTableDeps): RappingTable {
     }
     rows.push(row);
   }
+
+  // Last row: back to Home, keeping ?dwell and the sentence.
+  const nav = makeRow(NAV_ROW_ID);
+  nav.items.push(
+    makeAction('go-home', 'Home', () => deps.navigate?.('../../' + currentSearch()), nav.element),
+  );
+  rows.push(nav);
 
   render();
 

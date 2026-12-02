@@ -49,7 +49,18 @@ export type JackDeps = {
   status?: HTMLElement;
   /** Defaults to document.createElement('a'). */
   createAnchor?: () => AnchorLike;
+  /** Called with the Home link; main.ts passes location.assign. Defaults to doing nothing. */
+  navigate?: (href: string) => void;
 };
+
+/** Current `location.search`, or '' when there is no location. */
+function currentSearch(): string {
+  try {
+    return String((globalThis as { location?: { search?: unknown } }).location?.search ?? '');
+  } catch {
+    return '';
+  }
+}
 
 export type Jack = {
   scanner: Scanner;
@@ -261,6 +272,8 @@ export function mountJack(deps: JackDeps): Jack {
     { id: 'undo', label: 'Undo', run: apply(undo) },
     { id: 'light', label: 'Light', run: apply(toggleLit) },
     { id: 'save', label: 'Save', run: save },
+    // Last tool: back to Home, keeping ?dwell. Changes no Carve_State.
+    { id: 'go-home', label: 'Home', run: () => deps.navigate?.('../../' + currentSearch()) },
   ];
   for (const t of toolDefs) {
     const action = makeAction(t.id, t.label, t.run, tools);

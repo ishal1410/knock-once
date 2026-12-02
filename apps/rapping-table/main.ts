@@ -4,4 +4,17 @@ const speechService = 'speechSynthesis' in window ? window.speechSynthesis : und
 const utteranceCtor =
   typeof window.SpeechSynthesisUtterance === 'function' ? window.SpeechSynthesisUtterance : undefined;
 
-mountRappingTable({ document, speechService, utteranceCtor });
+let storage: Storage | undefined;
+try {
+  storage = window.sessionStorage;
+} catch {
+  storage = undefined;
+}
+
+mountRappingTable({
+  document,
+  speechService,
+  utteranceCtor,
+  navigate: (href) => window.location.assign(href),
+  storage,
+});

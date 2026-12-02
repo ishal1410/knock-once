@@ -13,6 +13,7 @@ Rows, in scan order:
 | `phrases` | `phrase-yes`: "Yes"; `phrase-no`: "No"; `phrase-pain`: "I am in pain"; `phrase-thirsty`: "I'm thirsty"; `phrase-call`: "Please call someone" |
 | `controls` | `speak`, `delete`, `clear` |
 | letter rows | `letter-a` … `letter-z` and `letter-space`, in alphabetical order with `letter-space` last, at most 6 items per row |
+| `nav` | `go-home`: "Home" (returns to the Home page, keeping `location.search`; the Sentence is kept in `sessionStorage['knock.sentence']`) |
 
 Layout of the letter rows: `letters-1` (a to f), `letters-2` (g to l), `letters-3` (m to r), `letters-4` (s to x), `letters-5` (y, z, space).
 
@@ -44,12 +45,12 @@ Layout of the letter rows: `letters-1` (a to f), `letters-2` (g to l), `letters-
 #### Acceptance Criteria
 
 1. THE Rapping_Table SHALL mount the Scan_Registry with `mode: 'row-column'`.
-2. THE Rapping_Table SHALL register the Rows in this order: `phrases`, `controls`, then the letter Rows.
+2. THE Rapping_Table SHALL register the Rows in this order: `phrases`, `controls`, the letter Rows, then `nav` last. _(Amended in docs/DESIGN.md step 5: `nav` added.)_
 3. THE Rapping_Table SHALL register in the `phrases` Row the Items `phrase-yes` ("Yes"), `phrase-no` ("No"), `phrase-pain` ("I am in pain"), `phrase-thirsty` ("I'm thirsty"), and `phrase-call` ("Please call someone"), in that order.
 4. THE Rapping_Table SHALL register in the `controls` Row the Items `speak`, `delete`, and `clear`, in that order.
 5. THE Rapping_Table SHALL register the Letter_Items `letter-a` to `letter-z` followed by `letter-space`, in that order, across the letter Rows `letters-1` to `letters-5`.
 6. THE Rapping_Table SHALL place at most 6 Items in each letter Row.
-7. THE Rapping_Table SHALL register every Letter_Item exactly once, so that the Knock_API `actions()` list contains 5 + 3 + 27 = 35 Items with unique ids.
+7. THE Rapping_Table SHALL register every Letter_Item exactly once, so that the Knock_API `actions()` list contains 5 + 3 + 27 + 1 = 36 Items with unique ids (the 1 is `go-home` in the `nav` Row). _(Amended in docs/DESIGN.md step 5: was 35.)_
 8. THE Rapping_Table SHALL give each registered Item a non-empty `label` equal to its visible text or, for `letter-space`, the text "Space".
 
 ### Requirement 2: Switch-Only Access

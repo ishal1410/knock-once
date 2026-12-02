@@ -163,7 +163,15 @@
       [data-scan-group^="letters-"] [data-scan-action] {
         font-size: 6.5vh;
         font-weight: 700;
+        line-height: 1;
         background: #4A2219;
+      }
+      /* Home: last row, one short tile on the left. */
+      [data-scan-group="nav"] {
+        flex: 0.7 1 0;
+      }
+      [data-scan-action="go-home"] {
+        flex: 0 0 30%;
       }
       [data-scan-action="letter-space"] {
         flex: 2 1 0;

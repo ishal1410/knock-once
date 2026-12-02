@@ -12,7 +12,7 @@ Rows, in scan order:
 
 | Row id | Items (action id: label) |
 | --- | --- |
-| `tools` | `stencil-eyes`: "Eyes"; `stencil-mouth`: "Mouth"; `mode-toggle`: "Mode: Carve" or "Mode: Uncarve"; `undo`: "Undo"; `light`: "Light"; `save`: "Save" |
+| `tools` | `stencil-eyes`: "Eyes"; `stencil-mouth`: "Mouth"; `mode-toggle`: "Mode: Carve" or "Mode: Uncarve"; `undo`: "Undo"; `light`: "Light"; `save`: "Save"; `go-home`: "Home" (returns to the Home page, keeping `location.search`) |
 | `grid-0` â€¦ `grid-9` | `cell-<r>-0` â€¦ `cell-<r>-9`, where `<r>` is the row number of the grid Row |
 
 Stencil cell sets, written as (row, column):
@@ -63,10 +63,10 @@ Visual direction: a Halloween scene with high contrast, readable at video size. 
 
 1. WHEN the Jack starts, THE Jack SHALL mount the Scan_Registry with `mode: 'row-column'`.
 2. WHEN the Jack starts, THE Jack SHALL register exactly 11 Rows in this order: `tools`, then `grid-0` to `grid-9`.
-3. WHEN the Jack starts, THE Jack SHALL register in the Tools_Row exactly 6 Items, `stencil-eyes`, `stencil-mouth`, `mode-toggle`, `undo`, `light`, and `save`, in that order.
+3. WHEN the Jack starts, THE Jack SHALL register in the Tools_Row exactly 7 Items, `stencil-eyes`, `stencil-mouth`, `mode-toggle`, `undo`, `light`, `save`, and `go-home`, in that order. _(Amended in docs/DESIGN.md step 5: `go-home` added.)_
 4. WHEN the Jack starts, THE Jack SHALL register in each Grid_Row `grid-<r>` exactly 10 Items, `cell-<r>-0` to `cell-<r>-9`, in column order.
-5. WHEN the Jack starts, THE Jack SHALL register exactly GRID_SIZE x GRID_SIZE Cell_Items, so that the Knock_API `actions()` list contains 6 + 100 = 106 Items with unique ids and no Item outside the Tools_Row or a Grid_Row.
-6. THE Jack SHALL derive the number of Grid_Rows, the number of Cell_Items per Grid_Row, and the Pumpkin_Canvas cell geometry from GRID_SIZE, so that changing GRID_SIZE to N yields N Grid_Rows, N Cell_Items per Grid_Row, and 6 + N x N Items with no other code change.
+5. WHEN the Jack starts, THE Jack SHALL register exactly GRID_SIZE x GRID_SIZE Cell_Items, so that the Knock_API `actions()` list contains 7 + 100 = 107 Items with unique ids and no Item outside the Tools_Row or a Grid_Row. _(Amended in docs/DESIGN.md step 5: was 6 + 100 = 106.)_
+6. THE Jack SHALL derive the number of Grid_Rows, the number of Cell_Items per Grid_Row, and the Pumpkin_Canvas cell geometry from GRID_SIZE, so that changing GRID_SIZE to N yields N Grid_Rows, N Cell_Items per Grid_Row, and 7 + N x N Items with no other code change.
 7. THE Jack SHALL give each registered Item a non-empty `label` of 1 to 40 characters that equals its visible text, and each Cell_Item a label of the form "Row <r+1> column <c+1>" (`cell-0-0` has "Row 1 column 1", `cell-9-9` has "Row 10 column 10").
 
 ### Requirement 2: Switch-Only Access

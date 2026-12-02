@@ -3,4 +3,9 @@ import type { CanvasLike } from './app.ts';
 
 const canvas = document.getElementById('pumpkin') as unknown as CanvasLike | null;
 
-mountJack({ document, url: URL, ...(canvas ? { canvas } : {}) });
+mountJack({
+  document,
+  url: URL,
+  navigate: (href) => window.location.assign(href),
+  ...(canvas ? { canvas } : {}),
+});

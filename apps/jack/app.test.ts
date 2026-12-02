@@ -58,6 +58,7 @@ export type SetupOverrides = {
   canvas?: any;
   url?: any;
   createAnchor?: () => any;
+  navigate?: (href: string) => void;
 };
 
 /** Create the page elements in the fake DOM and mount JACK. Reusable by later tests. */
@@ -82,12 +83,13 @@ export function setup(overrides: SetupOverrides = {}) {
     overlay,
     status,
     createAnchor: overrides.createAnchor,
+    navigate: overrides.navigate,
   });
   const knock = (): any => (dom.window as any).__knock;
   return { app: mounted, knock, fake, tools, overlay, status, url };
 }
 
-const TOOL_IDS = ['stencil-eyes', 'stencil-mouth', 'mode-toggle', 'undo', 'light', 'save'];
+const TOOL_IDS = ['stencil-eyes', 'stencil-mouth', 'mode-toggle', 'undo', 'light', 'save', 'go-home'];
 
 describe('jack structure and API', () => {
   it('registers the tools row then grid-0..grid-9 in order', () => {
@@ -98,7 +100,7 @@ describe('jack structure and API', () => {
     ]);
   });
 
-  it('registers the 6 tool ids in order', () => {
+  it('registers the 7 tool ids in order', () => {
     const { app } = setup();
     expect(app.rows[0].items.map((i) => i.id)).toEqual(TOOL_IDS);
   });
@@ -113,11 +115,26 @@ describe('jack structure and API', () => {
     }
   });
 
-  it('exposes 106 unique action ids', () => {
+  it('exposes 107 unique action ids', () => {
     const { knock } = setup();
     const actions: { id: string; label: string }[] = knock().actions();
-    expect(actions).toHaveLength(106);
-    expect(new Set(actions.map((a) => a.id)).size).toBe(106);
+    expect(actions).toHaveLength(107);
+    expect(new Set(actions.map((a) => a.id)).size).toBe(107);
+  });
+
+  it('go-home is labelled Home and calls the injected navigate with ../../ plus the search', () => {
+    dom.setSearch('?dwell=2000');
+    const navigate = vi.fn();
+    const { app, knock } = setup({ navigate });
+    const home = app.rows[0].items.at(-1)!;
+    expect(home.id).toBe('go-home');
+    expect(home.element.textContent).toBe('Home');
+    knock().run('cell-0-0');
+    const before = JSON.stringify(knock().snapshot());
+    knock().run('go-home');
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(navigate).toHaveBeenCalledWith('../../?dwell=2000');
+    expect(JSON.stringify(knock().snapshot())).toBe(before);
   });
 
   it('gives every action a 1-40 character label equal to its visible text', () => {

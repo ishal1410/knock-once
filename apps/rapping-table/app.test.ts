@@ -42,6 +42,8 @@ export function makeSpeechFakes(voices: unknown[] = [{ name: 'fake' }]) {
 export type SetupOverrides = {
   speechService?: any;
   utteranceCtor?: (new (text: string) => unknown) | undefined;
+  navigate?: (href: string) => void;
+  storage?: { getItem(k: string): string | null; setItem(k: string, v: string): void };
 };
 
 /** Create the three page elements in the fake DOM and mount the app. Reusable by property tests. */
@@ -59,7 +61,13 @@ export function setup(overrides: SetupOverrides = {}) {
 
   const speechService = 'speechService' in overrides ? overrides.speechService : fakes.service;
   const utteranceCtor = 'utteranceCtor' in overrides ? overrides.utteranceCtor : fakes.utteranceCtor;
-  mounted = mountRappingTable({ document: dom.document, speechService, utteranceCtor });
+  mounted = mountRappingTable({
+    document: dom.document,
+    speechService,
+    utteranceCtor,
+    navigate: overrides.navigate,
+    storage: overrides.storage,
+  });
   const knock = (): any => (dom.window as any).__knock;
   return { app: mounted, knock, fakes, textBar, banner, rowsContainer };
 }
@@ -83,6 +91,7 @@ describe('rapping-table structure and API', () => {
       'letters-3',
       'letters-4',
       'letters-5',
+      'nav',
     ]);
     // Row elements carry data-scan-group.
     for (const r of app.rows) expect(r.element.getAttribute('data-scan-group')).toBe(r.id);
@@ -99,7 +108,7 @@ describe('rapping-table structure and API', () => {
 
   it('lays out letters a-z then space in rows of at most 6', () => {
     const { app } = setup();
-    const letterRows = app.rows.slice(2);
+    const letterRows = app.rows.slice(2, 7);
     expect(letterRows.map((r) => r.items.length)).toEqual([6, 6, 6, 6, 3]);
     const ids = letterRows.flatMap((r) => r.items.map((i) => i.id));
     expect(ids).toEqual([
@@ -110,13 +119,93 @@ describe('rapping-table structure and API', () => {
     expect(space.label).toBe('Space');
   });
 
-  it('exposes 35 unique action ids with non-empty labels', () => {
+  it('exposes 36 unique action ids with non-empty labels', () => {
     const { knock } = setup();
     const actions: { id: string; label: string }[] = knock().actions();
-    expect(actions).toHaveLength(35);
-    expect(new Set(actions.map((a) => a.id)).size).toBe(35);
+    expect(actions).toHaveLength(36);
+    expect(new Set(actions.map((a) => a.id)).size).toBe(36);
     for (const a of actions) expect(a.label.length).toBeGreaterThan(0);
   });
+
+  it('the last row is nav with one item go-home labelled Home', () => {
+    const { app } = setup();
+    const nav = app.rows.at(-1)!;
+    expect(nav.id).toBe('nav');
+    expect(nav.items.map((i) => [i.id, i.label])).toEqual([['go-home', 'Home']]);
+    expect(nav.items[0].element.textContent).toBe('Home');
+  });
+});
+
+describe('rapping-table Home item and sentence persistence', () => {
+  function makeStorage(initial: Record<string, string> = {}) {
+    const data = new Map(Object.entries(initial));
+    return {
+      data,
+      getItem: vi.fn((k: string) => data.get(k) ?? null),
+      setItem: vi.fn((k: string, v: string) => void data.set(k, v)),
+    };
+  }
+
+  it('go-home calls the injected navigate with ../../ plus the current search, and keeps the sentence', () => {
+    dom.setSearch('?dwell=1500');
+    const navigate = vi.fn();
+    const { knock } = setup({ navigate });
+    knock().run('letter-h');
+    knock().run('go-home');
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(navigate).toHaveBeenCalledWith('../../?dwell=1500');
+    expect(knock().snapshot()).toEqual({ sentence: 'h' });
+  });
+
+  it('go-home with no search goes to ../../', () => {
+    const navigate = vi.fn();
+    const { knock } = setup({ navigate });
+    knock().run('go-home');
+    expect(navigate).toHaveBeenCalledWith('../../');
+  });
+
+  it('the sentence survives a remount through sessionStorage knock.sentence', () => {
+    const storage = makeStorage();
+    const first = setup({ storage });
+    first.knock().run('letter-h');
+    first.knock().run('letter-i');
+    expect(storage.data.get('knock.sentence')).toBe('hi');
+    mounted!.scanner.destroy();
+    mounted = undefined;
+    dom.uninstall();
+    dom = installFakeDom();
+
+    const second = setup({ storage });
+    expect(second.knock().snapshot()).toEqual({ sentence: 'hi' });
+    expect(second.textBar.textContent).toBe('hi');
+    expect(second.textBar.getAttribute('data-empty')).toBe('false');
+    second.knock().run('clear');
+    expect(storage.data.get('knock.sentence')).toBe('');
+  });
+
+  it('ignores a stored value the keyboard could not have typed', () => {
+    const storage = makeStorage({ 'knock.sentence': '<b>hi</b>' });
+    const { knock } = setup({ storage });
+    expect(knock().snapshot()).toEqual({ sentence: '' });
+  });
+
+  it('works when storage is absent or throws', () => {
+    const throwing = {
+      getItem: () => {
+        throw new Error('blocked');
+      },
+      setItem: () => {
+        throw new Error('blocked');
+      },
+    };
+    const { knock } = setup({ storage: throwing });
+    expect(knock().snapshot()).toEqual({ sentence: '' });
+    expect(() => knock().run('letter-a')).not.toThrow();
+    expect(knock().snapshot()).toEqual({ sentence: 'a' });
+  });
+});
+
+describe('rapping-table structure and API (continued)', () => {
 
   it('mounts with screen rapping-table', () => {
     const { knock } = setup();
