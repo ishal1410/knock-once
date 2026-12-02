@@ -31,6 +31,8 @@ export type Report = {
   worstScanSteps: number;
   operations: OperationRecord[];
   traps: Trap[];
+  /** True when the state cap stopped the search before every reachable state was explored. */
+  truncated: boolean;
 };
 
 export type ReportInput = {
@@ -39,7 +41,14 @@ export type ReportInput = {
   dwellMs: number;
   operations: OperationRecord[];
   traps: Trap[];
+  truncated: boolean;
 };
+
+/** The warning line to print when the search was truncated, else null. */
+export function truncationWarning(report: Report): string | null {
+  if (!report.truncated) return null;
+  return 'WARNING: state cap reached, search truncated; some states and operations were not checked';
+}
 
 export function buildReport(input: ReportInput): Report {
   // INCONCLUSIVE is listed but does not by itself make the report fail.
@@ -56,6 +65,7 @@ export function buildReport(input: ReportInput): Report {
     worstScanSteps: worst,
     operations: input.operations,
     traps: input.traps,
+    truncated: input.truncated,
   };
 }
 

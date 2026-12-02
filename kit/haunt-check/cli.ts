@@ -7,7 +7,7 @@ import { detectMode } from './detect.ts';
 import { ghostReplayFirstFailure } from './ghost-replay.ts';
 import { DEFAULT_KIT_DWELL_MS, runKitMode, withDwell } from './kit-runner.ts';
 import { runPageMode } from './page-runner.ts';
-import { buildReport, reportPath } from './report.ts';
+import { buildReport, reportPath, truncationWarning } from './report.ts';
 import type { Report } from './report.ts';
 import { startStaticServer } from './server.ts';
 
@@ -74,6 +74,7 @@ async function main(): Promise<number> {
       dwellMs: run.dwellMs,
       operations: run.operations,
       traps: run.traps,
+      truncated: run.truncated,
     });
 
     const outPath = resolve(reportPath(opts.target));
@@ -86,6 +87,8 @@ async function main(): Promise<number> {
     for (const trap of report.traps) {
       console.log(`TRAP\t${trap.selector}\t${trap.switchPath.length} step(s)`);
     }
+    const warning = truncationWarning(report);
+    if (warning !== null) console.log(warning);
     const inconclusive = report.operations.filter((op) => op.class === 'INCONCLUSIVE');
     if (inconclusive.length > 0) {
       console.log(`INCONCLUSIVE\t${inconclusive.map((op) => op.id).join(', ')}`);

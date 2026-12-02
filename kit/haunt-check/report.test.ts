@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
-import { buildReport, reportPath } from './report.ts';
+import { buildReport, reportPath, truncationWarning } from './report.ts';
 import type { OpClass, OperationRecord, Report, SwitchStep, Trap } from './report.ts';
 
 const classArb: fc.Arbitrary<OpClass> = fc.constantFrom<OpClass>(
@@ -33,6 +33,7 @@ const inputArb = fc.record({
   dwellMs: fc.nat({ max: 5000 }),
   operations: fc.array(opArb, { maxLength: 8 }),
   traps: fc.array(trapArb, { maxLength: 4 }),
+  truncated: fc.boolean(),
 });
 
 describe('report', () => {
@@ -59,6 +60,19 @@ describe('report', () => {
         expect(report.ok).toBe(expected);
         const max = input.operations.reduce((m, o) => Math.max(m, o.scanSteps), 0);
         expect(report.worstScanSteps).toBe(max);
+      }),
+      { numRuns: 100 },
+    );
+  });
+
+  it('W3: records whether the state cap truncated the search, and warns only then', () => {
+    fc.assert(
+      fc.property(inputArb, (input) => {
+        const report = buildReport(input);
+        expect(report.truncated).toBe(input.truncated);
+        const w = truncationWarning(report);
+        if (input.truncated) expect(w).toMatch(/^WARNING: /);
+        else expect(w).toBeNull();
       }),
       { numRuns: 100 },
     );
