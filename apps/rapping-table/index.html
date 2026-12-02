@@ -19,67 +19,110 @@
         margin: 0;
         height: 100%;
         overflow: hidden;
-        background: #14161c;
-        color: #f2f2f2;
-        font-family: system-ui, sans-serif;
+        background: #26142B;
+        color: #F2E6CF;
+        font-family: "Atkinson Hyperlegible Next", Verdana, "Segoe UI", sans-serif;
       }
       #app {
-        display: flex;
-        flex-direction: column;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: 12vh 1fr;
+        gap: 1.2vh;
         height: 100vh;
-        padding: 0.8vh 1vw;
-        gap: 0.8vh;
+        padding: 2vh;
         overflow: hidden;
       }
+      /* Text bar and banner share one cell, so the banner never pushes the board down. */
       #text-bar {
-        flex: 0 0 11vh;
+        grid-area: 1 / 1;
+        min-width: 0;
         display: flex;
         align-items: center;
-        font-size: 6vh;
+        /* With the spacer below, short text sits at the start and long text keeps its newest characters in view. */
+        justify-content: flex-end;
+        font-size: 7.6vh;
+        font-weight: 400;
         line-height: 1.1;
         white-space: pre;
         overflow: hidden;
-        padding: 0 1vw;
-        background: #000;
-        border: 0.3vh solid #8a8f9c;
-        border-radius: 1vh;
+        padding: 0 1.2vw;
+        background: #1B0A17;
+        color: #F2E6CF;
+        border: 0.4vh solid #B8893A;
+        border-radius: 1.2vh;
+      }
+      /* Block caret: the writing point. The only non-scan use of candle. */
+      #text-bar::before {
+        content: "";
+        order: 1;
+        flex: 0 0 0.5em;
+        height: 1em;
+        background: #FFE680;
+        animation: caret 1s steps(1) infinite;
+      }
+      /* Spacer after the caret: it takes the free space and shrinks to zero when the text is long. */
+      #text-bar::after {
+        content: "";
+        order: 2;
+        flex: 0 1 100%;
+        min-width: 0;
       }
       #text-bar[data-empty="true"] {
-        color: #9aa0ad;
-        font-style: italic;
+        color: #CDBBA5;
+        font-style: normal;
+      }
+      @keyframes caret {
+        50% {
+          opacity: 0;
+        }
       }
       #spoken-banner {
-        flex: 0 0 11vh;
+        grid-area: 1 / 1;
+        position: relative;
+        z-index: 1;
+        min-width: 0;
         display: flex;
         align-items: center;
-        font-size: 8vh;
+        gap: 1.2vw;
+        font-size: 9vh;
+        font-weight: 700;
         line-height: 1.1;
         white-space: pre;
         overflow: hidden;
-        padding: 0 1vw;
-        background: #3b2a00;
-        color: #ffe08a;
-        border: 0.3vh solid #ffe08a;
-        border-radius: 1vh;
+        padding: 0 1.2vw;
+        background: #4A2219;
+        color: #F2E6CF;
+        border: 0.4vh solid #F2E6CF;
+        border-radius: 1.2vh;
+      }
+      #spoken-banner::before {
+        content: "Said";
+        flex: 0 0 auto;
+        font-size: 2.2vh;
+        font-weight: 400;
+        color: #CDBBA5;
       }
       #spoken-banner[hidden] {
         display: none;
       }
       #rows {
-        flex: 1 1 0;
         min-height: 0;
         display: flex;
         flex-direction: column;
-        gap: 0.8vh;
+        gap: 1.2vh;
       }
       [data-scan-group] {
         flex: 1 1 0;
         min-height: 0;
         display: flex;
-        gap: 0.8vw;
-        padding: 0.4vh 0.5vw;
-        border: 0.3vh solid transparent;
-        border-radius: 1vh;
+        gap: 1.2vh;
+        padding: 0.6vh;
+        border: 0.6vh solid transparent;
+        border-radius: 1.8vh;
+        transition: opacity 120ms ease-out;
+      }
+      [data-scan-group="phrases"] {
+        flex: 1.3 1 0;
       }
       [data-scan-action] {
         flex: 1 1 0;
@@ -88,34 +131,81 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 3.5vh;
-        line-height: 1;
+        font-size: 4.4vh;
+        font-weight: 700;
+        line-height: 1.05;
         text-align: center;
         overflow: hidden;
-        padding: 0 0.5vw;
-        background: #262a35;
-        color: #f2f2f2;
-        border: 0.3vh solid #4a5060;
-        border-radius: 1vh;
+        padding: 0 0.6vw;
+        background: #4A2219;
+        color: #F2E6CF;
+        border: 0.3vh solid #9A8268;
+        border-radius: 1.2vh;
       }
-      /* Active highlight: yellow on near-black, contrast well above 3:1 against the idle item. */
-      [data-scan-group][data-scan-active="true"] {
-        border-color: #ffd400;
-        background: #2b2600;
+      [data-scan-action="phrase-pain"],
+      [data-scan-action="phrase-call"] {
+        background: #7A1C12;
+        border-color: #C2412E;
       }
-      [data-scan-action][data-scan-active="true"] {
-        background: #ffd400;
-        color: #000;
-        border-color: #fff;
-        outline: 0.5vh solid #fff;
+      [data-scan-action="phrase-call"] {
+        font-size: 3.8vh;
+        text-wrap: balance;
+      }
+      [data-scan-action="speak"] {
+        flex: 2 1 0;
+        border: 0.4vh solid #CB5E0B;
+      }
+      [data-scan-action="delete"],
+      [data-scan-action="clear"] {
+        background: #26142B;
+        font-weight: 400;
+      }
+      [data-scan-group^="letters-"] [data-scan-action] {
+        font-size: 6.5vh;
         font-weight: 700;
+        background: #4A2219;
       }
-      /* Pulse: visible confirmation of a press. */
+      [data-scan-action="letter-space"] {
+        flex: 2 1 0;
+      }
+      /* Idle rows dim while another row, or an item in another row, has the light. */
+      #rows:has([data-scan-active="true"]) > [data-scan-group]:not([data-scan-active="true"]):not(:has([data-scan-active="true"])) {
+        opacity: 0.7;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        [data-scan-group] {
+          transition: none;
+        }
+        #text-bar::before {
+          animation: none;
+        }
+      }
+      /* Item active: candle fill, ink text, bone outline. No scale, no transition. */
+      #rows [data-scan-action][data-scan-active="true"],
+      [data-scan-active="true"] {
+        background: #FFE680;
+        color: #1B0A17;
+        font-weight: 700;
+        border-color: #FFE680;
+        outline: 0.5vh solid #F2E6CF;
+        outline-offset: 0.3vh;
+      }
+      /* Row active: candle border and a faint wash; the row keeps its idle text colour. */
+      #rows > [data-scan-group][data-scan-active="true"] {
+        background: rgba(255, 230, 128, 0.12);
+        color: inherit;
+        border-color: #FFE680;
+        outline: none;
+      }
+      /* Pulse: verdigris with a dashed ink ring. No transform. Last in the sheet. */
+      #rows [data-scan-group][data-scan-pulse="true"],
+      #rows [data-scan-action][data-scan-pulse="true"],
       [data-scan-pulse="true"] {
-        background: #00e5ff;
-        color: #000;
-        outline: 0.6vh dashed #fff;
-        transform: scale(1.04);
+        background: #6FD0BC;
+        color: #1B0A17;
+        border-color: #6FD0BC;
+        outline: 0.6vh dashed #1B0A17;
+        outline-offset: -0.9vh;
       }
     </style>
   </head>
