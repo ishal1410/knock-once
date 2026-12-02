@@ -100,8 +100,14 @@ function fillsByStyle(calls: Call[]): string[] {
 }
 
 const BODY = 'hsl(26, 90%, 42%)';
-const VELVET = 'hsl(287, 37%, 12%)';
-const NIGHT = 'hsl(312, 38%, 5%)';
+// Exact HSL forms of the page colours velvet #26142B and night #120810, so no canvas edge shows.
+const VELVET = 'hsl(287, 36.5%, 12.35%)';
+const NIGHT = 'hsl(312, 38.5%, 5.1%)';
+
+/** [x, y, rx, ry] of every ellipse drawn. */
+function ellipses(calls: Call[]): number[][] {
+  return calls.filter((c) => c.op === 'ellipse').map((c) => (c.args as number[]).slice(0, 4));
+}
 
 const styles = (calls: Call[]) => calls.filter((c) => c.op === 'fillStyle').map((c) => String(c.args[0]));
 const isHalo = (s: string) => s.startsWith('hsla(');
@@ -202,6 +208,41 @@ describe('five-lobe pumpkin (docs/DESIGN.md 5.3)', () => {
       const rect = calls.slice(first).find((c) => c.op === 'fillRect')!;
       expect(rect.args).toEqual([0, 0, 800, 800]);
     }
+  });
+
+  it('backgrounds equal the page colours exactly: velvet #26142B unlit, night #120810 lit', () => {
+    expect(hslToRgb(parseHsl(VELVET))).toEqual([0x26, 0x14, 0x2b]);
+    expect(hslToRgb(parseHsl(NIGHT))).toEqual([0x12, 0x08, 0x10]);
+  });
+
+  it('every ellipse (halo, shadow, lobes) stays inside the canvas, so the halo fades out before the edge', () => {
+    for (const size of [800, 400, 300]) {
+      for (const lit of [true, false]) {
+        const { ctx, calls } = makeFakeCtx(size, size);
+        drawPumpkin(ctx, { carved, lit });
+        const all = ellipses(calls);
+        expect(all.length).toBe(lit ? 10 : 6);
+        for (const [x, y, rx, ry] of all) {
+          expect(x - rx, `left edge at ${size}px lit=${lit}`).toBeGreaterThanOrEqual(0);
+          expect(x + rx, `right edge at ${size}px lit=${lit}`).toBeLessThanOrEqual(size);
+          expect(y - ry, `top edge at ${size}px lit=${lit}`).toBeGreaterThanOrEqual(0);
+          expect(y + ry, `bottom edge at ${size}px lit=${lit}`).toBeLessThanOrEqual(size);
+        }
+      }
+    }
+  });
+
+  it('halo layers are concentric and grow outward past the silhouette', () => {
+    const { ctx, calls } = makeFakeCtx(800, 800);
+    drawPumpkin(ctx, { carved: new Set(), lit: true });
+    const halo = ellipses(calls).slice(0, 4);
+    const lobes = ellipses(calls).slice(5);
+    const silhouetteRx = Math.max(...lobes.map(([x, , rx]) => Math.abs(x - 400) + rx));
+    for (let i = 1; i < halo.length; i++) {
+      expect(halo[i][2]).toBeLessThan(halo[i - 1][2]);
+      expect(halo[i][3]).toBeLessThan(halo[i - 1][3]);
+    }
+    expect(halo.at(-1)![2]).toBeGreaterThan(silhouetteRx);
   });
 
   it('halo is drawn as ellipses, never as rects, and the floor shadow is opaque', () => {

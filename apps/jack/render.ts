@@ -23,9 +23,9 @@ export type DrawTarget = Pick<
   lineWidth: number;
 };
 
-// Backgrounds match the page: velvet #26142B unlit, night #120810 lit.
-const BACKGROUND = 'hsl(287, 37%, 12%)';
-const BACKGROUND_LIT = 'hsl(312, 38%, 5%)';
+// Backgrounds equal the page exactly (velvet #26142B unlit, night #120810 lit), so the canvas edge never shows.
+const BACKGROUND = 'hsl(287, 36.5%, 12.35%)';
+const BACKGROUND_LIT = 'hsl(312, 38.5%, 5.1%)';
 // Ember: Requirement 12.1 flesh; candle #FFE680 against it is 3.28:1 (Requirement 12.4).
 const PUMPKIN_BODY = 'hsl(26, 90%, 42%)';
 const PUMPKIN_RIB = 'hsl(25, 91%, 34%)';
@@ -34,13 +34,17 @@ const FLOOR_SHADOW = 'hsl(290, 40%, 7%)';
 const CELL_DARK = 'hsl(20, 40%, 6%)';
 const CELL_BRIGHT = 'hsl(48, 100%, 70%)';
 const CELL_CORE = 'hsl(52, 100%, 85%)';
-// Halo layers from outermost to innermost, as fractions of the grid size beyond the silhouette.
-const HALO_LAYERS: readonly { grow: number; color: string }[] = [
-  { grow: 0.2, color: 'hsla(40, 100%, 55%, 0.08)' },
-  { grow: 0.14, color: 'hsla(40, 100%, 55%, 0.12)' },
-  { grow: 0.08, color: 'hsla(40, 100%, 55%, 0.18)' },
-  { grow: 0.03, color: 'hsla(40, 100%, 60%, 0.26)' },
+// Halo layers from outermost to innermost. `reach` is the share of the free space between the
+// silhouette and the canvas edge that the layer covers, so the outermost layer ends inside the canvas
+// and the glow fades to the plain background before the edge.
+const HALO_LAYERS: readonly { reach: number; color: string }[] = [
+  { reach: 1, color: 'hsla(40, 100%, 55%, 0.08)' },
+  { reach: 0.7, color: 'hsla(40, 100%, 55%, 0.12)' },
+  { reach: 0.4, color: 'hsla(40, 100%, 55%, 0.18)' },
+  { reach: 0.15, color: 'hsla(40, 100%, 60%, 0.26)' },
 ];
+// Canvas px kept clear between the outermost halo and the canvas edge.
+const HALO_EDGE_MARGIN = 2;
 
 // Lobes as fractions of the grid size S, centred on the grid centre: [centre x, half-width, half-height].
 // Outer lobes first, then inner, then the centre lobe on top.
@@ -92,10 +96,13 @@ export function drawPumpkin(ctx: DrawTarget, state: Pick<CarveState, 'carved' | 
 
   // 2. Halo, as concentric ellipses around the silhouette.
   if (state.lit) {
+    const rx0 = S * SILHOUETTE_RX;
+    const ry0 = S * SILHOUETTE_RY;
+    const freeX = Math.max(0, Math.min(cx, w - cx) - HALO_EDGE_MARGIN - rx0);
+    const freeY = Math.max(0, Math.min(cy, h - cy) - HALO_EDGE_MARGIN - ry0);
     for (const layer of HALO_LAYERS) {
-      const g = S * layer.grow;
       ctx.fillStyle = layer.color;
-      filledEllipse(ctx, cx, cy, S * SILHOUETTE_RX + g, S * SILHOUETTE_RY + g);
+      filledEllipse(ctx, cx, cy, rx0 + freeX * layer.reach, ry0 + freeY * layer.reach);
     }
   }
 
