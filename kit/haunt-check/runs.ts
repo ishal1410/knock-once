@@ -138,7 +138,7 @@ const TARGET_FOCUSED_FN = (selector: string): string => `(() => {
 export async function switchRun(
   page: Page,
   op: DiscoveredOp,
-): Promise<{ digest: StateDigest; switchPath: SwitchStep[]; tabCount: number }> {
+): Promise<{ digest: StateDigest; switchPath: SwitchStep[]; tabCount: number; reached: boolean }> {
   const switchPath: SwitchStep[] = [];
   const count = (await page.evaluate(FOCUSABLE_COUNT_EXPRESSION)) as number;
   const limit = count + 2;
@@ -151,7 +151,7 @@ export async function switchRun(
     switchPath.push({ selector: sel ?? 'body', key: 'Tab' });
     focused = (await page.evaluate(TARGET_FOCUSED_FN(op.selector))) as boolean;
   }
-  if (!focused) return { digest: await digestPage(page), switchPath, tabCount };
+  if (!focused) return { digest: await digestPage(page), switchPath, tabCount, reached: false };
 
   const before = await digestPage(page);
   const active = ((await page.evaluate(ACTIVE_SELECTOR_EXPRESSION)) as string | null) ?? op.selector;
@@ -159,9 +159,28 @@ export async function switchRun(
     await page.keyboard.press(key);
     switchPath.push({ selector: active, key });
     const after = await digestPage(page);
-    if (JSON.stringify(after) !== JSON.stringify(before)) return { digest: after, switchPath, tabCount };
+    if (JSON.stringify(after) !== JSON.stringify(before)) return { digest: after, switchPath, tabCount, reached: true };
   }
-  return { digest: before, switchPath, tabCount };
+  return { digest: before, switchPath, tabCount, reached: true };
+}
+
+/**
+ * True when `op` can be operated now: present, enabled, not inert, visible, and
+ * the topmost element at its center (after scrolling it into view).
+ */
+export async function isLive(page: Page, op: DiscoveredOp): Promise<boolean> {
+  return (await page.evaluate(`(() => {
+    const el = document.querySelector(${JSON.stringify(op.selector)});
+    if (!el) return false;
+    if (el.disabled || el.getAttribute('aria-disabled') === 'true' || el.closest('[inert]')) return false;
+    const cs = getComputedStyle(el);
+    if (cs.visibility === 'hidden' || cs.display === 'none' || cs.pointerEvents === 'none') return false;
+    if (el.scrollIntoView) el.scrollIntoView({ block: 'center', inline: 'center' });
+    const r = el.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) return false;
+    const t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+    return !!t && (t === el || el.contains(t));
+  })()`)) as boolean;
 }
 
 /**

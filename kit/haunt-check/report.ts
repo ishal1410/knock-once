@@ -19,6 +19,8 @@ export type OperationRecord = {
   selector: string;
   switchPath: SwitchStep[];
   scanSteps: number;
+  /** Why the class is INCONCLUSIVE, when known. */
+  reason?: string;
 };
 
 export type Report = {
