@@ -32,10 +32,19 @@ export function makeFakeCanvas() {
   const ctx = {
     canvas: { width: 400, height: 400 },
     fillStyle: '',
+    strokeStyle: '',
+    lineWidth: 1,
     fillRect: vi.fn(),
     clearRect: vi.fn(),
     save: vi.fn(),
     restore: vi.fn(),
+    beginPath: vi.fn(),
+    ellipse: vi.fn(),
+    fill: vi.fn(),
+    stroke: vi.fn(),
+    moveTo: vi.fn(),
+    quadraticCurveTo: vi.fn(),
+    closePath: vi.fn(),
   };
   const canvas = {
     getContext: vi.fn((_kind: '2d') => ctx),
@@ -358,6 +367,15 @@ describe('jack overlay and light wiring', () => {
       mounted?.scanner.destroy();
       mounted = undefined;
     }
+  });
+
+  it('light sets body data-lit so the page background switches with the canvas', () => {
+    const { knock } = setup();
+    expect(dom.body.getAttribute('data-lit')).toBe('false');
+    knock().run('light');
+    expect(dom.body.getAttribute('data-lit')).toBe('true');
+    knock().run('light');
+    expect(dom.body.getAttribute('data-lit')).toBe('false');
   });
 
   it('light toggles snapshot().lit and redraws the canvas each time', () => {

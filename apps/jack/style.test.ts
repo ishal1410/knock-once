@@ -87,6 +87,13 @@ describe('jack stylesheet', () => {
     }
   });
 
+  it('lit page background is night #120810, and the canvas background matches the page', () => {
+    const lit = /background\s*:\s*(#[0-9a-fA-F]{6})/.exec(ruleBody('body[data-lit="true"]'));
+    expect(lit?.[1].toUpperCase()).toBe('#120810');
+    expect(ruleBody('#pumpkin')).toMatch(/background\s*:\s*#26142B/i);
+    expect(ruleBody('body[data-lit="true"] #pumpkin')).toMatch(/background\s*:\s*#120810/i);
+  });
+
   // Requirement 12.7
   it('contains no Ouija-style wording', () => {
     const text = html.toLowerCase();

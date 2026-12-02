@@ -167,6 +167,8 @@ export function mountJack(deps: JackDeps): Jack {
 
   function render(): void {
     if (ctx) drawPumpkin(ctx, state);
+    // The page background follows the canvas background in the same frame.
+    if (doc.body) doc.body.dataset.lit = state.lit ? 'true' : 'false';
     if (modeAction) {
       const text = modeText(state);
       modeAction.label = text;

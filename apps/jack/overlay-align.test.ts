@@ -28,9 +28,18 @@ function setup(display: number) {
     fillRect(x: number, y: number, w: number, h: number) {
       calls.push({ style: ctx.fillStyle, rect: { left: x, top: y, width: w, height: h } });
     },
+    strokeStyle: '',
+    lineWidth: 1,
     clearRect() {},
     save() {},
     restore() {},
+    beginPath() {},
+    ellipse() {},
+    fill() {},
+    stroke() {},
+    moveTo() {},
+    quadraticCurveTo() {},
+    closePath() {},
   };
   const canvas = {
     width: CANVAS_PX,

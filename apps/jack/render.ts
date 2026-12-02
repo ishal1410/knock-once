@@ -3,18 +3,38 @@ import type { CarveState } from './carve.ts';
 import { pumpkinBody } from './overlay.ts';
 
 /** Write-only drawing surface; nothing is ever read back from it except canvas size. */
-export type DrawTarget = Pick<CanvasRenderingContext2D, 'fillRect' | 'clearRect' | 'save' | 'restore'> & {
+export type DrawTarget = Pick<
+  CanvasRenderingContext2D,
+  | 'fillRect'
+  | 'clearRect'
+  | 'save'
+  | 'restore'
+  | 'beginPath'
+  | 'ellipse'
+  | 'fill'
+  | 'stroke'
+  | 'moveTo'
+  | 'quadraticCurveTo'
+  | 'closePath'
+> & {
   canvas: { width: number; height: number };
   fillStyle: string;
+  strokeStyle: string;
+  lineWidth: number;
 };
 
-const BACKGROUND = 'hsl(260, 30%, 4%)';
-const PUMPKIN_BODY = 'hsl(28, 90%, 50%)';
-const PUMPKIN_STEM = 'hsl(100, 45%, 25%)';
+// Backgrounds match the page: velvet #26142B unlit, night #120810 lit.
+const BACKGROUND = 'hsl(287, 37%, 12%)';
+const BACKGROUND_LIT = 'hsl(312, 38%, 5%)';
+// Ember: Requirement 12.1 flesh; candle #FFE680 against it is 3.28:1 (Requirement 12.4).
+const PUMPKIN_BODY = 'hsl(26, 90%, 42%)';
+const PUMPKIN_RIB = 'hsl(25, 91%, 34%)';
+const PUMPKIN_STEM = 'hsl(88, 44%, 29%)';
+const FLOOR_SHADOW = 'hsl(290, 40%, 7%)';
 const CELL_DARK = 'hsl(20, 40%, 6%)';
 const CELL_BRIGHT = 'hsl(48, 100%, 70%)';
 const CELL_CORE = 'hsl(52, 100%, 85%)';
-// Halo layers from outermost to innermost, as fractions of the body size beyond the outline.
+// Halo layers from outermost to innermost, as fractions of the grid size beyond the silhouette.
 const HALO_LAYERS: readonly { grow: number; color: string }[] = [
   { grow: 0.2, color: 'hsla(40, 100%, 55%, 0.08)' },
   { grow: 0.14, color: 'hsla(40, 100%, 55%, 0.12)' },
@@ -22,37 +42,92 @@ const HALO_LAYERS: readonly { grow: number; color: string }[] = [
   { grow: 0.03, color: 'hsla(40, 100%, 60%, 0.26)' },
 ];
 
-/** Draws background, pumpkin body, and carved/lit cells for `state` onto `ctx`. Reads nothing from `ctx`. */
+// Lobes as fractions of the grid size S, centred on the grid centre: [centre x, half-width, half-height].
+// Outer lobes first, then inner, then the centre lobe on top.
+const LOBES: readonly [number, number, number][] = [
+  [-0.417, 0.226, 0.582],
+  [0.417, 0.226, 0.582],
+  [-0.208, 0.226, 0.582],
+  [0.208, 0.226, 0.582],
+  [0, 0.234, 0.599],
+];
+// Outline of the whole silhouette, used for the halo and the floor shadow.
+const SILHOUETTE_RX = 0.643;
+const SILHOUETTE_RY = 0.599;
+// Rib seams where neighbouring lobes meet: [x, outward bulge].
+const RIBS: readonly [number, number][] = [
+  [-0.312, -0.05],
+  [-0.104, -0.03],
+  [0.104, 0.03],
+  [0.312, 0.05],
+];
+const RIB_HALF_HEIGHT = 0.5;
+
+function filledEllipse(ctx: DrawTarget, x: number, y: number, rx: number, ry: number): void {
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+  ctx.closePath();
+  ctx.fill();
+}
+
+/** Draws background, halo, shadow, stem, lobes, ribs and carved/lit cells for `state`. Reads nothing from `ctx`. */
 export function drawPumpkin(ctx: DrawTarget, state: Pick<CarveState, 'carved' | 'lit'>): void {
   const w = ctx.canvas.width;
   const h = ctx.canvas.height;
 
-  // Square pumpkin body centred on the canvas, leaving room for the halo.
+  // The square cell grid, centred on the canvas. The lobes are drawn around it.
   const body = pumpkinBody(w, h);
-  const size = body.width;
+  const S = body.width;
   const left = body.left;
   const top = body.top;
-  const cell = size / GRID_SIZE;
+  const cx = left + S / 2;
+  const cy = top + S / 2;
+  const cell = S / GRID_SIZE;
 
   ctx.save();
   ctx.clearRect(0, 0, w, h);
-  ctx.fillStyle = BACKGROUND;
+  // 1. Background.
+  ctx.fillStyle = state.lit ? BACKGROUND_LIT : BACKGROUND;
   ctx.fillRect(0, 0, w, h);
 
+  // 2. Halo, as concentric ellipses around the silhouette.
   if (state.lit) {
     for (const layer of HALO_LAYERS) {
-      const g = size * layer.grow;
+      const g = S * layer.grow;
       ctx.fillStyle = layer.color;
-      ctx.fillRect(left - g, top - g, size + 2 * g, size + 2 * g);
+      filledEllipse(ctx, cx, cy, S * SILHOUETTE_RX + g, S * SILHOUETTE_RY + g);
     }
   }
 
-  // Stem, then body.
-  ctx.fillStyle = PUMPKIN_STEM;
-  ctx.fillRect(left + size * 0.45, top - size * 0.08, size * 0.1, size * 0.1);
-  ctx.fillStyle = PUMPKIN_BODY;
-  ctx.fillRect(left, top, size, size);
+  // 3. Floor shadow under the pumpkin.
+  ctx.fillStyle = FLOOR_SHADOW;
+  filledEllipse(ctx, cx, cy + S * 0.585, S * 0.55, S * 0.05);
 
+  // 4. Stem: a short curl; its base is hidden under the centre lobe.
+  ctx.strokeStyle = PUMPKIN_STEM;
+  ctx.lineWidth = S * 0.045;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - S * 0.55);
+  ctx.quadraticCurveTo(cx - S * 0.02, cy - S * 0.64, cx + S * 0.07, cy - S * 0.665);
+  ctx.stroke();
+
+  // 5. Lobes: outer, inner, centre.
+  ctx.fillStyle = PUMPKIN_BODY;
+  for (const [x, rx, ry] of LOBES) {
+    filledEllipse(ctx, cx + S * x, cy, S * rx, S * ry);
+  }
+
+  // 6. Rib seams between the lobes.
+  ctx.strokeStyle = PUMPKIN_RIB;
+  ctx.lineWidth = 3;
+  for (const [x, bulge] of RIBS) {
+    ctx.beginPath();
+    ctx.moveTo(cx + S * x, cy - S * RIB_HALF_HEIGHT);
+    ctx.quadraticCurveTo(cx + S * (x + bulge), cy, cx + S * x, cy + S * RIB_HALF_HEIGHT);
+    ctx.stroke();
+  }
+
+  // 7. Cells: one fillRect per carved cell (plus a bright core when lit).
   for (const key of state.carved) {
     const rc = parseCellKey(key);
     if (!rc) continue;

@@ -4,11 +4,20 @@ import type { DrawTarget } from './render.ts';
 
 type Call = { op: string; args: unknown[] };
 
-/** Fake 2D context that records every call and fillStyle write, and counts reads of fillStyle. */
+/**
+ * Fake 2D context that records every call and every fillStyle/strokeStyle/lineWidth write,
+ * and counts reads of any of those three properties.
+ */
 function makeFakeCtx(width = 400, height = 400) {
   const calls: Call[] = [];
   let style = '';
+  let stroke = '';
+  let lineWidth = 1;
   let styleReads = 0;
+  const rec =
+    (op: string) =>
+    (...args: unknown[]) =>
+      void calls.push({ op, args });
   const ctx = {
     canvas: { width, height },
     get fillStyle(): string {
@@ -19,13 +28,80 @@ function makeFakeCtx(width = 400, height = 400) {
       style = v;
       calls.push({ op: 'fillStyle', args: [v] });
     },
-    fillRect: (...args: number[]) => void calls.push({ op: 'fillRect', args }),
-    clearRect: (...args: number[]) => void calls.push({ op: 'clearRect', args }),
-    save: () => void calls.push({ op: 'save', args: [] }),
-    restore: () => void calls.push({ op: 'restore', args: [] }),
+    get strokeStyle(): string {
+      styleReads++;
+      return stroke;
+    },
+    set strokeStyle(v: string) {
+      stroke = v;
+      calls.push({ op: 'strokeStyle', args: [v] });
+    },
+    get lineWidth(): number {
+      styleReads++;
+      return lineWidth;
+    },
+    set lineWidth(v: number) {
+      lineWidth = v;
+      calls.push({ op: 'lineWidth', args: [v] });
+    },
+    fillRect: rec('fillRect'),
+    clearRect: rec('clearRect'),
+    save: rec('save'),
+    restore: rec('restore'),
+    beginPath: rec('beginPath'),
+    ellipse: rec('ellipse'),
+    fill: rec('fill'),
+    stroke: rec('stroke'),
+    moveTo: rec('moveTo'),
+    quadraticCurveTo: rec('quadraticCurveTo'),
+    closePath: rec('closePath'),
   };
   return { ctx: ctx as unknown as DrawTarget, calls, reads: () => styleReads };
 }
+
+/** [h, s, l] from an `hsl(h, s%, l%)` string. */
+function parseHsl(s: string): [number, number, number] {
+  const m = /^hsl\(\s*([\d.]+),\s*([\d.]+)%,\s*([\d.]+)%\)$/.exec(s);
+  if (!m) throw new Error(`not an hsl() colour: ${s}`);
+  return [Number(m[1]), Number(m[2]), Number(m[3])];
+}
+
+function hslToRgb([h, s, l]: [number, number, number]): [number, number, number] {
+  const S = s / 100;
+  const L = l / 100;
+  const k = (n: number) => (n + h / 30) % 12;
+  const a = S * Math.min(L, 1 - L);
+  const f = (n: number) => L - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  return [f(0), f(8), f(4)].map((v) => Math.round(v * 255)) as [number, number, number];
+}
+
+function luminance([r, g, b]: [number, number, number]): number {
+  const lin = (c: number) => {
+    const v = c / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+
+function contrast(a: [number, number, number], b: [number, number, number]): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/** fillStyle in force at each `fill` op. */
+function fillsByStyle(calls: Call[]): string[] {
+  let current = '';
+  const out: string[] = [];
+  for (const c of calls) {
+    if (c.op === 'fillStyle') current = String(c.args[0]);
+    if (c.op === 'fill') out.push(current);
+  }
+  return out;
+}
+
+const BODY = 'hsl(26, 90%, 42%)';
+const VELVET = 'hsl(287, 37%, 12%)';
+const NIGHT = 'hsl(312, 38%, 5%)';
 
 const styles = (calls: Call[]) => calls.filter((c) => c.op === 'fillStyle').map((c) => String(c.args[0]));
 const isHalo = (s: string) => s.startsWith('hsla(');
@@ -89,6 +165,87 @@ describe('drawPumpkin', () => {
       const { ctx, reads } = makeFakeCtx();
       drawPumpkin(ctx, { carved, lit });
       expect(reads()).toBe(0);
+    }
+  });
+});
+
+describe('five-lobe pumpkin (docs/DESIGN.md 5.3)', () => {
+  // Requirement 12.1
+  it('body fill hsl(26, 90%, 42%) is inside the Req 12.1 range and fills the five lobes', () => {
+    const [h, s, l] = parseHsl(BODY);
+    expect(h).toBeGreaterThanOrEqual(20);
+    expect(h).toBeLessThanOrEqual(35);
+    expect(s).toBeGreaterThanOrEqual(80);
+    expect(l).toBeGreaterThanOrEqual(40);
+    expect(l).toBeLessThanOrEqual(60);
+    for (const lit of [true, false]) {
+      const { ctx, calls } = makeFakeCtx();
+      drawPumpkin(ctx, { carved, lit });
+      expect(fillsByStyle(calls).filter((f) => f === BODY)).toHaveLength(5);
+    }
+  });
+
+  // Requirement 12.4
+  it('candle #FFE680 vs the body is at least 3:1', () => {
+    expect(contrast([0xff, 0xe6, 0x80], hslToRgb(parseHsl(BODY)))).toBeGreaterThanOrEqual(3);
+  });
+
+  it('lit draw uses the night background; unlit uses velvet; both cover the whole canvas', () => {
+    for (const [lit, bg] of [
+      [true, NIGHT],
+      [false, VELVET],
+    ] as const) {
+      const { ctx, calls } = makeFakeCtx(800, 800);
+      drawPumpkin(ctx, { carved, lit });
+      const first = calls.findIndex((c) => c.op === 'fillStyle');
+      expect(calls[first].args[0]).toBe(bg);
+      const rect = calls.slice(first).find((c) => c.op === 'fillRect')!;
+      expect(rect.args).toEqual([0, 0, 800, 800]);
+    }
+  });
+
+  it('halo is drawn as ellipses, never as rects, and the floor shadow is opaque', () => {
+    const { ctx, calls } = makeFakeCtx();
+    drawPumpkin(ctx, { carved: new Set(), lit: true });
+    let current = '';
+    for (const c of calls) {
+      if (c.op === 'fillStyle') current = String(c.args[0]);
+      if (c.op === 'fillRect') expect(isHalo(current)).toBe(false);
+    }
+    expect(fillsByStyle(calls).filter(isHalo).length).toBeGreaterThan(0);
+    expect(fillsByStyle(calls)).toContain('hsl(290, 40%, 7%)');
+  });
+
+  it('draws background, halo, shadow, stem, lobes, ribs, then cells', () => {
+    const { ctx, calls } = makeFakeCtx();
+    drawPumpkin(ctx, { carved, lit: true });
+    const order: string[] = [];
+    let fill = '';
+    for (const c of calls) {
+      if (c.op === 'fillStyle') fill = String(c.args[0]);
+      let tag = '';
+      if (c.op === 'fillRect') tag = fill === NIGHT ? 'background' : 'cells';
+      if (c.op === 'fill') tag = isHalo(fill) ? 'halo' : fill === 'hsl(290, 40%, 7%)' ? 'shadow' : fill === BODY ? 'lobes' : 'stem';
+      if (c.op === 'strokeStyle') tag = String(c.args[0]) === 'hsl(25, 91%, 34%)' ? 'ribs' : 'stem';
+      if (tag && order.at(-1) !== tag) order.push(tag);
+    }
+    expect(order).toEqual(['background', 'halo', 'shadow', 'stem', 'lobes', 'ribs', 'cells']);
+  });
+
+  it('lobes stay inside the canvas and leave room for the stem above the grid', () => {
+    const { ctx, calls } = makeFakeCtx(800, 800);
+    drawPumpkin(ctx, { carved: new Set(), lit: false });
+    let fill = '';
+    const lobes: number[][] = [];
+    for (const c of calls) {
+      if (c.op === 'fillStyle') fill = String(c.args[0]);
+      if (c.op === 'ellipse' && fill === BODY) lobes.push(c.args as number[]);
+    }
+    expect(lobes).toHaveLength(5);
+    for (const [x, y, rx, ry] of lobes) {
+      expect(x - rx).toBeGreaterThanOrEqual(0);
+      expect(x + rx).toBeLessThanOrEqual(800);
+      expect(y - ry).toBeGreaterThan(40);
     }
   });
 });

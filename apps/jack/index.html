@@ -110,6 +110,13 @@
         aspect-ratio: 1 / 1;
         background: #26142B;
       }
+      /* Light: the page switches to night instantly, matching the canvas background. */
+      body[data-lit="true"] {
+        background: #120810;
+      }
+      body[data-lit="true"] #pumpkin {
+        background: #120810;
+      }
       /* Overlay layer: positioned over the canvas by script, never intercepts anything. */
       #overlay {
         position: absolute;
