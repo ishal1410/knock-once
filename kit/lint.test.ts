@@ -58,6 +58,14 @@ describe('scan lint', () => {
     expect(hits.map((h) => `${h.file}:${h.line}`)).toEqual([]);
   });
 
+  it('covers apps/home and finds it clean', () => {
+    const homeDir = join(appsDir, 'home');
+    const files = collectTs(homeDir).map((f) => f.replace(/\\/g, '/'));
+    expect(files.some((f) => f.endsWith('apps/home/home.ts'))).toBe(true);
+    expect(files.some((f) => f.endsWith('apps/home/main.ts'))).toBe(true);
+    expect(lintDir(homeDir)).toEqual([]);
+  });
+
   it('passes a clean file', () => {
     expect(lintSource('a.ts', "window.addEventListener('keydown', f);\nconst x = 1;")).toEqual([]);
   });

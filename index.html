@@ -3,16 +3,179 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>KNOCK ONCE</title>
+    <title>Knock once</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75,800&display=swap"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #26142B;
+        color: #F2E6CF;
+        font-family: "Atkinson Hyperlegible Next", Verdana, "Segoe UI", sans-serif;
+      }
+      main {
+        display: grid;
+        grid-template-rows: auto auto 1fr auto auto;
+        height: 100vh;
+        padding: 4vh 6vw;
+        gap: 1.2vh;
+        text-align: left;
+        overflow: hidden;
+      }
+      h1 {
+        margin: 0;
+        font-family: "Bricolage Grotesque", Verdana, "Segoe UI", sans-serif;
+        font-weight: 800;
+        font-stretch: 75%;
+        font-size: 13vh;
+        line-height: 0.9;
+        letter-spacing: -0.02em;
+        color: #F2E6CF;
+      }
+      .tagline {
+        margin: 0;
+        font-size: 3.2vh;
+        color: #CDBBA5;
+      }
+      .doors {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2vw;
+        height: 52vh;
+        align-self: center;
+      }
+      .door {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        padding: 2vh 2vw;
+        background: #4A2219;
+        color: #F2E6CF;
+        border: 0.3vh solid #9A8268;
+        border-radius: 2.4vh;
+        text-decoration: none;
+      }
+      .door svg {
+        flex: 1 1 60%;
+        min-height: 0;
+        width: 100%;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 3;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .door-title {
+        font-family: "Bricolage Grotesque", Verdana, "Segoe UI", sans-serif;
+        font-weight: 800;
+        font-stretch: 75%;
+        font-size: 7vh;
+        line-height: 1;
+        margin-top: 1vh;
+      }
+      .door-line {
+        font-size: 3.2vh;
+        color: #CDBBA5;
+      }
+      #speed {
+        justify-self: start;
+        padding: 1.2vh 2.4vh;
+        background: #4A2219;
+        color: #F2E6CF;
+        border: 0.3vh solid #9A8268;
+        border-radius: 1.2vh;
+        font-size: 4.4vh;
+        font-weight: 700;
+        line-height: 1.1;
+      }
+      .hint {
+        margin: 0;
+        font-size: 2.6vh;
+        color: #CDBBA5;
+      }
+      main [data-scan-action] {
+        transition: opacity 120ms ease-out;
+      }
+      @media (max-aspect-ratio: 3/4) {
+        .doors {
+          grid-template-columns: 1fr;
+          height: 62vh;
+        }
+        .door-line {
+          font-size: 2.6vh;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        main [data-scan-action] {
+          transition: none;
+        }
+      }
+      main:has([data-scan-active="true"]) [data-scan-action]:not([data-scan-active="true"]) {
+        opacity: 0.7;
+      }
+      [data-scan-active="true"] {
+        background: #FFE680;
+        color: #1B0A17;
+        font-weight: 700;
+        outline: 0.8vh solid #F2E6CF;
+        outline-offset: 0.4vh;
+      }
+      .door[data-scan-active="true"] .door-line {
+        color: #1B0A17;
+      }
+      [data-scan-pulse="true"] {
+        background: #6FD0BC;
+        color: #1B0A17;
+        outline: 0.6vh dashed #1B0A17;
+        outline-offset: -0.9vh;
+      }
+      .door[data-scan-pulse="true"] .door-line {
+        color: #1B0A17;
+      }
+    </style>
   </head>
   <body>
-    <main>
-      <h1>KNOCK ONCE</h1>
-      <p>Apps usable with one switch.</p>
-      <ul>
-        <li><a href="./apps/rapping-table/">Rapping Table</a></li>
-        <li><a href="./apps/jack/">Jack</a></li>
-      </ul>
+    <main id="home">
+      <h1>Knock once</h1>
+      <p class="tagline">Talk and play with one switch.</p>
+      <div class="doors">
+        <a class="door" id="door-rt" href="./apps/rapping-table/">
+          <svg viewBox="0 0 200 120" aria-hidden="true" focusable="false">
+            <path d="M20 10 H180 Q190 10 190 20 V60 Q190 70 180 70 H70 L45 92 V70 H20 Q10 70 10 60 V20 Q10 10 20 10 Z" />
+            <rect x="26" y="26" width="40" height="28" rx="6" />
+            <rect x="80" y="26" width="40" height="28" rx="6" />
+            <rect x="134" y="26" width="40" height="28" rx="6" />
+          </svg>
+          <span class="door-title">Rapping Table</span>
+          <span class="door-line">Spell it, say it aloud.</span>
+        </a>
+        <a class="door" id="door-jack" href="./apps/jack/">
+          <svg viewBox="0 0 200 120" aria-hidden="true" focusable="false">
+            <ellipse cx="100" cy="68" rx="46" ry="46" />
+            <ellipse cx="62" cy="68" rx="30" ry="44" />
+            <ellipse cx="138" cy="68" rx="30" ry="44" />
+            <path d="M100 22 Q100 8 112 6" />
+            <path d="M74 56 L84 44 L94 56 Z" />
+            <path d="M106 56 L116 44 L126 56 Z" />
+            <path d="M72 82 Q100 104 128 82" />
+          </svg>
+          <span class="door-title">Jack</span>
+          <span class="door-line">Carve a pumpkin, light it.</span>
+        </a>
+      </div>
+      <div id="speed" role="button">Scan speed: Normal</div>
+      <p class="hint">Press Space, Enter or your switch when the light is on what you want.</p>
     </main>
+    <script type="module" src="./apps/home/main.ts"></script>
   </body>
 </html>
