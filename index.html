@@ -25,6 +25,7 @@
       }
       main {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         grid-template-rows: auto auto 1fr auto auto;
         height: 100vh;
         padding: 4vh 6vw;
@@ -37,7 +38,8 @@
         font-family: "Bricolage Grotesque", Verdana, "Segoe UI", sans-serif;
         font-weight: 800;
         font-stretch: 75%;
-        font-size: 13vh;
+        font-size: min(13vh, 13vw);
+        overflow-wrap: anywhere;
         line-height: 0.9;
         letter-spacing: -0.02em;
         color: #F2E6CF;
@@ -49,7 +51,7 @@
       }
       .doors {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         gap: 2vw;
         height: 52vh;
         align-self: center;
@@ -79,22 +81,24 @@
         font-family: "Bricolage Grotesque", Verdana, "Segoe UI", sans-serif;
         font-weight: 800;
         font-stretch: 75%;
-        font-size: 7vh;
+        font-size: min(7vh, 9vw);
+        overflow-wrap: anywhere;
         line-height: 1;
         margin-top: 1vh;
       }
       .door-line {
-        font-size: 3.2vh;
+        font-size: min(3.2vh, 4.4vw);
         color: #CDBBA5;
       }
-      #speed {
+      .pill {
         justify-self: start;
+        max-width: 100%;
         padding: 1.2vh 2.4vh;
         background: #4A2219;
         color: #F2E6CF;
         border: 0.3vh solid #9A8268;
         border-radius: 1.2vh;
-        font-size: 4.4vh;
+        font-size: min(4.4vh, 6vw);
         font-weight: 700;
         line-height: 1.1;
       }
@@ -108,11 +112,13 @@
       }
       @media (max-aspect-ratio: 3/4) {
         .doors {
-          grid-template-columns: 1fr;
-          height: 62vh;
+          grid-template-columns: minmax(0, 1fr);
+          grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+          height: 100%;
+          gap: 1.2vh;
         }
-        .door-line {
-          font-size: 2.6vh;
+        .door {
+          padding: 1.4vh 3vw;
         }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -160,20 +166,19 @@
           <span class="door-line">Spell it, say it aloud.</span>
         </a>
         <a class="door" id="door-jack" href="./apps/jack/">
-          <svg viewBox="0 0 200 120" aria-hidden="true" focusable="false">
-            <ellipse cx="100" cy="68" rx="46" ry="46" />
-            <ellipse cx="62" cy="68" rx="30" ry="44" />
-            <ellipse cx="138" cy="68" rx="30" ry="44" />
-            <path d="M100 22 Q100 8 112 6" />
-            <path d="M74 56 L84 44 L94 56 Z" />
-            <path d="M106 56 L116 44 L126 56 Z" />
-            <path d="M72 82 Q100 104 128 82" />
+          <svg viewBox="0 -4 140 138" stroke="currentColor" aria-hidden="true" focusable="false">
+            <path d="M8 70 Q8 -2 30 30 Q43 4 57 26 Q70 -4 83 26 Q97 4 110 30 Q132 -2 132 70 Q132 142 110 110 Q97 136 83 114 Q70 144 57 114 Q43 136 30 110 Q8 142 8 70 Z" />
+            <path d="M30 30 Q18 70 30 110 M57 26 Q47 70 57 114 M83 26 Q93 70 83 114 M110 30 Q122 70 110 110" />
+            <path d="M70 14 Q66 2 80 -1" />
+            <path d="M38 60 L50 44 L62 60 Z" fill="currentColor" />
+            <path d="M78 60 L90 44 L102 60 Z" fill="currentColor" />
+            <path d="M40 84 Q70 112 100 84 L92 82 Q70 100 48 82 Z" fill="currentColor" />
           </svg>
           <span class="door-title">Jack</span>
           <span class="door-line">Carve a pumpkin, light it.</span>
         </a>
       </div>
-      <div id="speed" role="button">Scan speed: Normal</div>
+      <div id="speed" class="pill" role="button">Scan speed: Normal</div>
       <p class="hint">Press Space, Enter or your switch when the light is on what you want.</p>
     </main>
     <script type="module" src="./apps/home/main.ts"></script>
