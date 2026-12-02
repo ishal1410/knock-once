@@ -56,10 +56,26 @@ describe('grid', () => {
 
   it('eyes stencil has the 8 cells from the requirements', () => {
     const expected = [
-      [2, 3], [3, 2], [3, 3], [3, 4], [2, 6], [3, 5], [3, 6], [3, 7],
+      [2, 2], [3, 1], [3, 2], [3, 3], [2, 7], [3, 6], [3, 7], [3, 8],
     ].map(([r, c]) => cellKey(r, c));
     expect(EYES_STENCIL).toHaveLength(8);
     expect(new Set(EYES_STENCIL)).toEqual(new Set(expected));
+  });
+
+  it('eyes stencil is two separate eyes with at least a 2-column gap', () => {
+    const cols = EYES_STENCIL.map((k) => parseCellKey(k)!.c).sort((a, b) => a - b);
+    const left = cols.filter((c) => c < GRID_SIZE / 2);
+    const right = cols.filter((c) => c >= GRID_SIZE / 2);
+    expect(left).toHaveLength(4);
+    expect(right).toHaveLength(4);
+    // Columns strictly between the eyes that hold no eye cell.
+    expect(Math.min(...right) - Math.max(...left) - 1).toBeGreaterThanOrEqual(2);
+    // Mirror images of each other across the grid centre.
+    const mirrored = new Set(EYES_STENCIL.map((k) => {
+      const { r, c } = parseCellKey(k)!;
+      return cellKey(r, GRID_SIZE - 1 - c);
+    }));
+    expect(mirrored).toEqual(new Set(EYES_STENCIL));
   });
 
   it('mouth stencil has the 12 cells from the requirements', () => {

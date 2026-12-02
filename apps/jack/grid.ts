@@ -25,15 +25,16 @@ export function cellLabel(r: number, c: number): string {
   return `Row ${r + 1} column ${c + 1}`;
 }
 
+// Two triangle eyes with a 2-column gap (columns 4 and 5), mirrored across the grid centre.
 export const EYES_STENCIL: readonly CellKey[] = [
-  cellKey(2, 3),
+  cellKey(2, 2),
+  cellKey(3, 1),
   cellKey(3, 2),
   cellKey(3, 3),
-  cellKey(3, 4),
-  cellKey(2, 6),
-  cellKey(3, 5),
+  cellKey(2, 7),
   cellKey(3, 6),
   cellKey(3, 7),
+  cellKey(3, 8),
 ];
 
 export const MOUTH_STENCIL: readonly CellKey[] = [

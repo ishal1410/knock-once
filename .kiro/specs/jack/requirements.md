@@ -19,7 +19,7 @@ Stencil cell sets, written as (row, column):
 
 | Stencil | Cells |
 | --- | --- |
-| Eyes | (2,3), (3,2), (3,3), (3,4), (2,6), (3,5), (3,6), (3,7) |
+| Eyes | (2,2), (3,1), (3,2), (3,3), (2,7), (3,6), (3,7), (3,8) — two eyes with a 2-column gap (amended: the old cells touched at (3,4)/(3,5) and read as one bar) |
 | Mouth | (5,2), (5,7), (6,2), (6,3), (6,4), (6,5), (6,6), (6,7), (7,3), (7,4), (7,5), (7,6) |
 
 Visual direction: a Halloween scene with high contrast, readable at video size. A large glowing orange pumpkin sits on a dark background. A bright candle-glow highlight marks the scanned Row or Cell. Tool labels are large. The scene contains no Ouija imagery.

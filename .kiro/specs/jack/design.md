@@ -71,7 +71,7 @@ export function parseCellKey(key: string): { r: number; c: number } | null;
 /** "Row <r+1> column <c+1>" */
 export function cellLabel(r: number, c: number): string;
 
-export const EYES_STENCIL: readonly CellKey[];   // (2,3) (3,2) (3,3) (3,4) (2,6) (3,5) (3,6) (3,7)
+export const EYES_STENCIL: readonly CellKey[];   // (2,2) (3,1) (3,2) (3,3) (2,7) (3,6) (3,7) (3,8)
 export const MOUTH_STENCIL: readonly CellKey[];  // (5,2) (5,7) (6,2)..(6,7) (7,3)..(7,6)
 ```
 
