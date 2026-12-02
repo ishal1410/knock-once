@@ -1,6 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { classifyKit, classifyPage, digestsEqual } from './classify.ts';
+import { classifyKit, classifyPage, digestsEqual, isPointerOnlyStatic } from './classify.ts';
 import type { OpKind, StateDigest } from './classify.ts';
 
 const kinds: OpKind[] = ['click', 'drag', 'pointer', 'hover', 'slider', 'keys'];
@@ -24,7 +24,7 @@ describe('classify properties', () => {
           const pointerGap = pointerChanged && !switchChanged;
           const extraGap = extraKeysChanged && !switchChanged;
           if (!pointerGap && !extraGap) {
-            expect(got).toBe('PASS');
+            expect(got).toBe(!pointerChanged && !switchChanged ? 'INCONCLUSIVE' : 'PASS');
           } else {
             expect(got).not.toBe('PASS');
             if (extraGap) expect(got).toBe('FAIL-EXTRA-KEYS');
@@ -54,7 +54,16 @@ describe('classifyKit', () => {
 describe('classifyPage', () => {
   it('8.5: PASS when pointer and switch agree', () => {
     expect(classifyPage('click', true, true, false)).toBe('PASS');
-    expect(classifyPage('click', false, false, false)).toBe('PASS');
+  });
+  it('W1: no effect in either run is INCONCLUSIVE, not PASS', () => {
+    expect(classifyPage('click', false, false, false)).toBe('INCONCLUSIVE');
+    expect(classifyPage('pointer', false, false, false)).toBe('INCONCLUSIVE');
+  });
+  it('W1: static pointer-only turns an inconclusive run into FAIL-POINTER-ONLY', () => {
+    expect(classifyPage('pointer', false, false, false, true)).toBe('FAIL-POINTER-ONLY');
+  });
+  it('W1: static pointer-only does not override an observed switch effect', () => {
+    expect(classifyPage('pointer', false, true, false, true)).toBe('PASS');
   });
   it('8.6: FAIL-DRAG-ONLY for drag', () => {
     expect(classifyPage('drag', true, false, false)).toBe('FAIL-DRAG-ONLY');
@@ -71,6 +80,22 @@ describe('classifyPage', () => {
   });
   it('8.7: no extra-keys failure when Tab+Enter also changes state', () => {
     expect(classifyPage('slider', false, true, true)).toBe('PASS');
+  });
+});
+
+describe('isPointerOnlyStatic', () => {
+  it('canvas with only pointerdown is pointer-only', () => {
+    expect(isPointerOnlyStatic(['pointerdown'], false)).toBe(true);
+  });
+  it('a key listener on the element or an ancestor clears it', () => {
+    expect(isPointerOnlyStatic(['pointerdown', 'keydown'], false)).toBe(false);
+  });
+  it('natively keyboard-operable elements are never pointer-only', () => {
+    expect(isPointerOnlyStatic(['click'], true)).toBe(false);
+  });
+  it('no pointer-type listener means nothing to flag', () => {
+    expect(isPointerOnlyStatic([], false)).toBe(false);
+    expect(isPointerOnlyStatic(['focus'], false)).toBe(false);
   });
 });
 

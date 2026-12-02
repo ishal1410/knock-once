@@ -86,7 +86,14 @@ async function main(): Promise<number> {
     for (const trap of report.traps) {
       console.log(`TRAP\t${trap.selector}\t${trap.switchPath.length} step(s)`);
     }
-    console.log(`haunt-check: ${report.ok ? 'ok' : 'FAILED'}, worstScanSteps ${report.worstScanSteps}, report ${outPath}`);
+    const inconclusive = report.operations.filter((op) => op.class === 'INCONCLUSIVE');
+    if (inconclusive.length > 0) {
+      console.log(`INCONCLUSIVE\t${inconclusive.map((op) => op.id).join(', ')}`);
+    }
+    console.log(
+      `haunt-check: ${report.ok ? 'ok' : 'FAILED'}, worstScanSteps ${report.worstScanSteps}, ` +
+        `inconclusive ${inconclusive.length}, report ${outPath}`,
+    );
 
     if (opts.ghost) {
       const ghostUrl = mode === 'kit' ? withDwell(url, opts.dwellMs ?? DEFAULT_KIT_DWELL_MS) : url;

@@ -5,6 +5,7 @@ import type { OpClass, OperationRecord, Report, SwitchStep, Trap } from './repor
 
 const classArb: fc.Arbitrary<OpClass> = fc.constantFrom<OpClass>(
   'PASS',
+  'INCONCLUSIVE',
   'FAIL-UNREACHABLE',
   'FAIL-DRAG-ONLY',
   'FAIL-POINTER-ONLY',
@@ -53,7 +54,8 @@ describe('report', () => {
     fc.assert(
       fc.property(inputArb, (input) => {
         const report = buildReport(input);
-        const expected = input.operations.every((o) => o.class === 'PASS') && input.traps.length === 0;
+        const expected =
+          input.operations.every((o) => o.class === 'PASS' || o.class === 'INCONCLUSIVE') && input.traps.length === 0;
         expect(report.ok).toBe(expected);
         const max = input.operations.reduce((m, o) => Math.max(m, o.scanSteps), 0);
         expect(report.worstScanSteps).toBe(max);

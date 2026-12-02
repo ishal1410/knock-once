@@ -10,12 +10,12 @@ const GHOST_PATH = fileURLToPath(new URL('../ghost/ghost.js', import.meta.url));
  * `page` must be the target page loaded in the headed browser (the one the
  * user is watching), not one of the fresh pages used for the checks.
  *
- * The first operation whose class is not PASS is replayed; if every operation
+ * The first operation whose class is a FAIL-* is replayed; if every operation
  * passed, the first trap is replayed. When nothing failed, a message is
  * printed and nothing is injected. Returns true when a replay ran.
  */
 export async function ghostReplayFirstFailure(page: Page, report: Report): Promise<boolean> {
-  const failedOp = report.operations.find((op) => op.class !== 'PASS');
+  const failedOp = report.operations.find((op) => op.class !== 'PASS' && op.class !== 'INCONCLUSIVE');
   const trap = failedOp ? undefined : report.traps[0];
   const switchPath: SwitchStep[] | undefined = failedOp ? failedOp.switchPath : trap?.switchPath;
   const selector: string | undefined = failedOp ? failedOp.selector : trap?.selector;

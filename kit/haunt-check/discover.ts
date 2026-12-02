@@ -1,7 +1,16 @@
 import type { Page } from 'playwright-core';
+import { isPointerOnlyStatic } from './classify.ts';
 import type { OpKind } from './classify.ts';
 
-export type DiscoveredOp = { id: string; selector: string; kind: OpKind };
+export type DiscoveredOp = {
+  id: string;
+  selector: string;
+  kind: OpKind;
+  /** Static rule: pointer/mouse/touch listeners only, no key listener on it or above, not natively keyboard-operable. */
+  staticPointerOnly?: boolean;
+};
+
+const KEYBOARD_NATIVE = /^(a|button|input|select|textarea|summary|option|label)$/;
 
 type NodeInfo = {
   parent: number; // index of parent element in the node list, -1 for none
@@ -139,11 +148,12 @@ export async function discoverOperations(page: Page): Promise<DiscoveredOp[]> {
 
     const ops: DiscoveredOp[] = [];
     const seen = new Set<string>();
+    let staticFlag = false;
     const add = (selector: string, kind: OpKind): void => {
       const id = `${kind}:${selector}`;
       if (seen.has(id)) return;
       seen.add(id);
-      ops.push({ id, selector, kind });
+      ops.push({ id, selector, kind, staticPointerOnly: staticFlag });
     };
     const has = (set: Set<string>, group: Set<string>): boolean => {
       for (const t of set) if (group.has(t)) return true;
@@ -155,6 +165,7 @@ export async function discoverOperations(page: Page): Promise<DiscoveredOp[]> {
       if (!info.visible) continue;
       const mine = own[i];
       const up = inheritedOf(i);
+      staticFlag = isPointerOnlyStatic([...mine, ...up], KEYBOARD_NATIVE.test(info.tag));
 
       if (info.role === 'slider') add(info.selector, 'slider');
 

@@ -53,7 +53,7 @@ export async function runPageMode(browser: Browser, url: string, opts: PageRunOp
 
     operations.push({
       id: op.id,
-      class: classifyPage(op.kind, pointerChanged, switchChanged, extraKeysChanged),
+      class: classifyPage(op.kind, pointerChanged, switchChanged, extraKeysChanged, op.staticPointerOnly === true),
       selector: op.selector,
       switchPath: sw.switchPath,
       scanSteps: sw.tabCount,

@@ -2,6 +2,7 @@
 
 export type OpClass =
   | 'PASS'
+  | 'INCONCLUSIVE'
   | 'FAIL-UNREACHABLE'
   | 'FAIL-DRAG-ONLY'
   | 'FAIL-POINTER-ONLY'
@@ -39,7 +40,8 @@ export type ReportInput = {
 };
 
 export function buildReport(input: ReportInput): Report {
-  const failed = input.operations.some((op) => op.class !== 'PASS');
+  // INCONCLUSIVE is listed but does not by itself make the report fail.
+  const failed = input.operations.some((op) => op.class !== 'PASS' && op.class !== 'INCONCLUSIVE');
   let worst = 0;
   for (const op of input.operations) {
     if (op.scanSteps > worst) worst = op.scanSteps;
