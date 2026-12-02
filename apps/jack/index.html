@@ -27,7 +27,7 @@
       #app {
         display: grid;
         grid-template-columns: minmax(300px, 26vw) 1fr;
-        grid-template-rows: 1fr auto;
+        grid-template-rows: 1fr auto auto;
         gap: 16px;
         padding: 16px;
         height: 100vh;
@@ -35,7 +35,7 @@
       }
       #tools {
         grid-column: 1;
-        grid-row: 1 / span 2;
+        grid-row: 1 / span 3;
         min-width: 0;
         min-height: 0;
         display: flex;
@@ -138,9 +138,19 @@
         font-size: 0;
         overflow: hidden;
       }
-      #status {
+      /* How-to hint: plain muted text, never scanned. 9.2:1 on the page background. */
+      #hint {
         grid-column: 2;
         grid-row: 2;
+        margin: 0;
+        text-align: center;
+        font-size: 24px;
+        line-height: 1.2;
+        color: #CDBBA5;
+      }
+      #status {
+        grid-column: 2;
+        grid-row: 3;
         min-width: 0;
         min-height: 44px;
         display: flex;
@@ -158,7 +168,7 @@
       @media (orientation: portrait) {
         #app {
           grid-template-columns: 1fr;
-          grid-template-rows: auto 1fr auto;
+          grid-template-rows: auto 1fr auto auto;
         }
         #tools {
           grid-column: 1;
@@ -178,9 +188,13 @@
           grid-column: 1;
           grid-row: 2;
         }
-        #status {
+        #hint {
           grid-column: 1;
           grid-row: 3;
+        }
+        #status {
+          grid-column: 1;
+          grid-row: 4;
         }
       }
       /* Active highlight: candle (hsl 48, 100%, 75%), 3.28:1 against the flesh, with an ink ring for lit cells. */
@@ -235,6 +249,7 @@
         <canvas id="pumpkin" width="800" height="800"></canvas>
         <div id="overlay"></div>
       </div>
+      <p id="hint">Press Space or your switch: once to pick a row, again to pick a tool or square.</p>
       <div id="status" role="status" aria-live="polite"></div>
     </main>
     <script type="module" src="./main.ts"></script>

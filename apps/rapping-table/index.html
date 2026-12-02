@@ -26,7 +26,7 @@
       #app {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: 12vh 1fr;
+        grid-template-rows: 12vh auto 1fr;
         gap: 1.2vh;
         height: 100vh;
         padding: 2vh;
@@ -121,7 +121,17 @@
         white-space: normal;
         overflow-wrap: anywhere;
       }
+      /* How-to hint: plain muted text, never scanned. 9.2:1 on the page background. */
+      #hint {
+        grid-area: 2 / 1;
+        margin: 0;
+        text-align: center;
+        font-size: 2.6vh;
+        line-height: 1.2;
+        color: #CDBBA5;
+      }
       #rows {
+        grid-area: 3 / 1;
         min-height: 0;
         display: flex;
         flex-direction: column;
@@ -258,6 +268,7 @@
     <main id="app">
       <div id="text-bar" data-empty="true"></div>
       <div id="spoken-banner" hidden data-spoken="false"></div>
+      <p id="hint">Press Space or your switch: once to pick a row, again to pick a key.</p>
       <div id="rows"></div>
     </main>
     <script type="module" src="./main.ts"></script>

@@ -56,7 +56,7 @@ describe('jack stylesheet', () => {
     expect(app).toMatch(/grid-template-columns\s*:\s*minmax\(300px,\s*26vw\)\s+1fr/);
     expect(app).toMatch(/height\s*:\s*100vh/);
     expect(ruleBody('#tools')).toMatch(/flex-direction\s*:\s*column/);
-    expect(ruleBody('#tools')).toMatch(/grid-row\s*:\s*1\s*\/\s*span\s*2/);
+    expect(ruleBody('#tools')).toMatch(/grid-row\s*:\s*1\s*\/\s*span\s*3/);
 
     const portrait = /@media\s*\(orientation:\s*portrait\)\s*\{([\s\S]*?\})\s*\}/.exec(css)?.[1] ?? '';
     expect(portrait, 'portrait media rule').not.toBe('');
