@@ -128,6 +128,16 @@ describe('home fits the width at any size (D2)', () => {
     expect(block).toMatch(/grid-template-columns\s*:\s*minmax\(0,\s*1fr\)\s*;/);
   });
 
+  it('door grid, doors and door art can shrink below their content width', () => {
+    expect(body('.doors')).toMatch(/min-width\s*:\s*0\b/);
+    expect(body('.door')).toMatch(/min-width\s*:\s*0\b/);
+    expect(body('.door')).toMatch(/max-width\s*:\s*100%/);
+    expect(body('.door svg')).toMatch(/(?:^|[;\s])width\s*:\s*100%/);
+    expect(body('.door svg')).toMatch(/max-width\s*:\s*100%/);
+    expect(body('.door svg')).toMatch(/min-width\s*:\s*0\b/);
+    expect(body('.door svg')).not.toMatch(/(?:^|[;\s])width\s*:\s*\d+(?:px|vw|vh)/);
+  });
+
   it('large text is capped by the viewport width as well as the height', () => {
     for (const sel of ['h1', '.door-title', '.pill']) {
       expect(fontSize(sel), sel).toMatch(/^(?:min|clamp)\(.*vh.*vw|^(?:min|clamp)\(.*vw.*vh/);
