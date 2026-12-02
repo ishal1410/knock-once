@@ -67,9 +67,19 @@
         flex: 0 1 100%;
         min-width: 0;
       }
+      /* The placeholder always starts at the left and wraps if the screen is narrow. */
       #text-bar[data-empty="true"] {
         color: #CDBBA5;
         font-style: normal;
+        justify-content: flex-start;
+        white-space: normal;
+      }
+      #text-bar[data-empty="true"]::after {
+        display: none;
+      }
+      /* Width caps: the vh sizes above hold on desktop; on a phone the vw part wins so labels fit. */
+      #app > #text-bar {
+        font-size: min(7.6vh, 7vw);
       }
       @keyframes caret {
         50% {
@@ -104,6 +114,12 @@
       }
       #spoken-banner[hidden] {
         display: none;
+      }
+      #app > #spoken-banner {
+        font-size: min(9vh, 7vw);
+        line-height: 1.05;
+        white-space: normal;
+        overflow-wrap: anywhere;
       }
       #rows {
         min-height: 0;
@@ -175,6 +191,27 @@
       }
       [data-scan-action="letter-space"] {
         flex: 2 1 0;
+      }
+      /* Width caps for tile labels; long words break rather than being clipped. */
+      #rows [data-scan-action] {
+        font-size: min(4.4vh, 4.6vw);
+        overflow-wrap: anywhere;
+      }
+      #rows [data-scan-action="phrase-call"] {
+        font-size: min(3.8vh, 4.2vw);
+      }
+      #rows [data-scan-group^="letters-"] [data-scan-action] {
+        font-size: min(6.5vh, 9vw);
+      }
+      /* Phone: the five phrases wrap onto two lines (3 + 2) so each tile is wide enough. */
+      @media (max-width: 700px) {
+        [data-scan-group="phrases"] {
+          flex-grow: 2;
+          flex-wrap: wrap;
+        }
+        [data-scan-group="phrases"] [data-scan-action] {
+          flex: 1 1 28%;
+        }
       }
       /* Idle rows dim while another row, or an item in another row, has the light. */
       #rows:has([data-scan-active="true"]) > [data-scan-group]:not([data-scan-active="true"]):not(:has([data-scan-active="true"])) {
