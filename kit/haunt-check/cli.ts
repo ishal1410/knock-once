@@ -66,7 +66,7 @@ async function main(): Promise<number> {
     const run =
       mode === 'kit'
         ? await runKitMode(handle.browser, url, { dwellMs: opts.dwellMs ?? undefined, scanBudget: opts.scanBudget, log })
-        : await runPageMode(handle.browser, url, { dwellMs: opts.dwellMs ?? undefined, log });
+        : await runPageMode(handle.browser, url, { dwellMs: opts.dwellMs ?? undefined, budgetMs: opts.budgetMs, log });
 
     const report: Report = buildReport({
       target: opts.target,
@@ -75,6 +75,7 @@ async function main(): Promise<number> {
       operations: run.operations,
       traps: run.traps,
       truncated: run.truncated,
+      truncatedReason: (run as { truncatedReason?: string }).truncatedReason,
     });
 
     const outPath = resolve(reportPath(opts.target));

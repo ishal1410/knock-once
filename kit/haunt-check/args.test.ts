@@ -3,7 +3,18 @@ import { parseArgs } from './args.ts';
 
 describe('parseArgs', () => {
   it('parses a bare target with defaults', () => {
-    expect(parseArgs(['apps/jack'])).toEqual({ target: 'apps/jack', dwellMs: null, ghost: false, scanBudget: 30 });
+    expect(parseArgs(['apps/jack'])).toEqual({
+      target: 'apps/jack',
+      dwellMs: null,
+      ghost: false,
+      scanBudget: 30,
+      budgetMs: 150000,
+    });
+  });
+
+  it('parses --budget-ms and rejects a non-numeric value', () => {
+    expect(parseArgs(['t', '--budget-ms', '5000'])).toHaveProperty('budgetMs', 5000);
+    expect(parseArgs(['t', '--budget-ms', 'x'])).toHaveProperty('error');
   });
 
   it('parses all options in any order', () => {
@@ -12,6 +23,7 @@ describe('parseArgs', () => {
       dwellMs: 60,
       ghost: true,
       scanBudget: 12,
+      budgetMs: 150000,
     });
   });
 

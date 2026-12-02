@@ -20,6 +20,10 @@ export type PageRunOptions = {
   maxDepth?: number;
   /** Most distinct page states explored. Defaults to 50. */
   maxStates?: number;
+  /** Run time budget in ms. When it runs out the exploration stops and the result is truncated. Defaults to 150000. */
+  budgetMs?: number;
+  /** Operations of one state tested at the same time. Defaults to 2; more parallel pages starve each other and turn real findings into timeouts. */
+  concurrency?: number;
   log?: (line: string) => void;
 };
 
@@ -28,11 +32,13 @@ export type PageRunResult = {
   worstScanSteps: number;
   operations: OperationRecord[];
   traps: Trap[];
-  /** True when the state cap stopped the exploration early. */
+  /** True when the state cap or the time budget stopped the exploration early. */
   truncated: boolean;
+  truncatedReason?: string;
 };
 
 export const DEFAULT_PAGE_DWELL_MS = 1000;
+export const DEFAULT_PAGE_BUDGET_MS = 150_000;
 /** Per-action timeout so a disabled or covered element fails fast instead of waiting 30 s. */
 export const ACTION_TIMEOUT_MS = 2000;
 
@@ -75,6 +81,10 @@ async function replay(page: Page, prefix: DiscoveredOp[]): Promise<Detail> {
 export async function runPageMode(browser: Browser, url: string, opts: PageRunOptions = {}): Promise<PageRunResult> {
   const dwellMs = opts.dwellMs ?? DEFAULT_PAGE_DWELL_MS;
   const log = opts.log ?? (() => {});
+  const budgetMs = opts.budgetMs ?? DEFAULT_PAGE_BUDGET_MS;
+  const started = Date.now();
+  const elapsed = (): number => Date.now() - started;
+  const secs = (): string => (elapsed() / 1000).toFixed(1);
 
   const test = async (prefix: DiscoveredOp[], op: DiscoveredOp): Promise<Outcome<Detail>> => {
     // Pointer run. A disabled, hidden or covered element is not live in this state.
@@ -90,6 +100,7 @@ export async function runPageMode(browser: Browser, url: string, opts: PageRunOp
     });
     if (pointer === null) return { live: false };
 
+    // Sequential on purpose: on animated pages a slower, contended page drifts and flips the extra-keys result.
     const sw = await withFreshPage(browser, url, async (p) => {
       const pre = await replay(p, prefix);
       const before = await digestPage(p);
@@ -119,6 +130,9 @@ export async function runPageMode(browser: Browser, url: string, opts: PageRunOp
   const explored = await explorePage<DiscoveredOp, Detail>({
     maxDepth: opts.maxDepth,
     maxStates: opts.maxStates,
+    concurrency: opts.concurrency ?? 2,
+    shouldStop: () => elapsed() >= budgetMs,
+    onProgress: (p) => log(`progress: state ${p.state}, operation ${p.index}/${p.total}, ${secs()} s elapsed`),
     view: (prefix) =>
       withFreshPage(browser, url, async (p) => {
         await replay(p, prefix);
@@ -155,5 +169,7 @@ export async function runPageMode(browser: Browser, url: string, opts: PageRunOp
   const trap = await withFreshPage(browser, url, tabCycleCheck).catch(() => null);
   const traps: Trap[] = trap ? [trap] : [];
 
-  return { dwellMs, worstScanSteps, operations, traps, truncated: explored.truncated };
+  const result: PageRunResult = { dwellMs, worstScanSteps, operations, traps, truncated: explored.truncated };
+  if (explored.stopped) result.truncatedReason = `time budget of ${budgetMs} ms ran out after ${secs()} s`;
+  return result;
 }

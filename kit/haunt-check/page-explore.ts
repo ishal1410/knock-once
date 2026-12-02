@@ -27,13 +27,28 @@ export type ExploreOptions<Op, D> = {
   maxDepth?: number;
   /** Most distinct states explored, start included. Defaults to 50. */
   maxStates?: number;
+  /** Checked before every view and test. When true the exploration stops and the result is truncated. */
+  shouldStop?: () => boolean;
+  /** Called when a test starts: 1-based state number, 1-based operation index, operations tested in this state. */
+  onProgress?: (p: { state: number; index: number; total: number }) => void;
+  /** Operations of one state tested at the same time. Defaults to 1. */
+  concurrency?: number;
 };
 
-export type ExploreResult<Op, D> = { results: Explored<Op, D>[]; states: number; truncated: boolean };
+export type ExploreResult<Op, D> = {
+  results: Explored<Op, D>[];
+  states: number;
+  /** True when the state cap or the stop signal ended the search early. */
+  truncated: boolean;
+  /** True when `shouldStop` ended the search. */
+  stopped: boolean;
+};
 
 export const DISABLED_EVERYWHERE = 'disabled in all explored states';
+export const NOT_TESTED_BUDGET = 'not tested: time budget ran out';
 
 const rank = (cls: OpClass): number => (cls === 'PASS' ? 2 : cls === 'INCONCLUSIVE' ? 1 : 3);
+const isFail = (cls: OpClass): boolean => rank(cls) === 3;
 
 export async function explorePage<Op extends { id: string }, D>(
   opts: ExploreOptions<Op, D>,
@@ -45,10 +60,19 @@ export async function explorePage<Op extends { id: string }, D>(
   const firstOp = new Map<string, Op>();
   const seen = new Set<string>();
   const queue: Op[][] = [[]];
+  const tested = new Set<string>();
+  const concurrency = Math.max(1, opts.concurrency ?? 1);
+  const shouldStop = opts.shouldStop ?? (() => false);
   let truncated = false;
+  let stopped = false;
+  let stateNo = 0;
 
   for (let head = 0; head < queue.length; head++) {
     const prefix = queue[head];
+    if (head > 0 && shouldStop()) {
+      stopped = true;
+      break;
+    }
     let view: StateView<Op>;
     if (prefix.length === 0) {
       view = await opts.view(prefix); // the start page must load
@@ -61,17 +85,54 @@ export async function explorePage<Op extends { id: string }, D>(
       }
     }
 
+    stateNo++;
+    const state = stateNo;
     for (const op of view.ops) {
       if (!firstOp.has(op.id)) {
         firstOp.set(op.id, op);
         best.set(op.id, null);
       }
-      let out: Outcome<D>;
-      try {
-        out = await opts.test(prefix, op);
-      } catch (err) {
-        out = { live: true, cls: 'INCONCLUSIVE', nextKey: null, detail: null as D, reason: `error: ${(err as Error).message}` };
+    }
+    // A failure outranks everything, so an operation that already failed needs no further tests.
+    // Operations with no live result yet go first, so a stop signal costs retests before first coverage.
+    const priority = (op: Op): number => {
+      const b = best.get(op.id);
+      return !b ? 0 : b.cls === 'PASS' ? 2 : 1;
+    };
+    const todo = view.ops
+      .filter((op) => {
+        const b = best.get(op.id);
+        return !(b && isFail(b.cls));
+      })
+      .map((op, i) => ({ op, i }))
+      .sort((a, b) => priority(a.op) - priority(b.op) || a.i - b.i)
+      .map((x) => x.op);
+
+    const outcomes: (Outcome<D> | undefined)[] = new Array(todo.length).fill(undefined);
+    let nextIndex = 0;
+    const worker = async (): Promise<void> => {
+      for (;;) {
+        const i = nextIndex++;
+        if (i >= todo.length) return;
+        if (shouldStop()) {
+          stopped = true;
+          return;
+        }
+        opts.onProgress?.({ state, index: i + 1, total: todo.length });
+        try {
+          outcomes[i] = await opts.test(prefix, todo[i]);
+        } catch (err) {
+          outcomes[i] = { live: true, cls: 'INCONCLUSIVE', nextKey: null, detail: null as D, reason: `error: ${(err as Error).message}` };
+        }
       }
+    };
+    await Promise.all(Array.from({ length: Math.min(concurrency, todo.length) }, worker));
+
+    for (let i = 0; i < todo.length; i++) {
+      const op = todo[i];
+      const out = outcomes[i];
+      if (out === undefined) continue;
+      tested.add(op.id);
       if (!out.live) continue;
 
       const cur = best.get(op.id) ?? null;
@@ -93,7 +154,8 @@ export async function explorePage<Op extends { id: string }, D>(
   const results: Explored<Op, D>[] = [];
   for (const [id, op] of firstOp) {
     const b = best.get(id) ?? null;
-    results.push(b ?? { op, cls: 'INCONCLUSIVE', prefix: [], detail: null, reason: DISABLED_EVERYWHERE });
+    const reason = tested.has(id) ? DISABLED_EVERYWHERE : NOT_TESTED_BUDGET;
+    results.push(b ?? { op, cls: 'INCONCLUSIVE', prefix: [], detail: null, reason });
   }
-  return { results, states: seen.size, truncated };
+  return { results, states: seen.size, truncated: truncated || stopped, stopped };
 }

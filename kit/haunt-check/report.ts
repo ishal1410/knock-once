@@ -33,6 +33,8 @@ export type Report = {
   traps: Trap[];
   /** True when the state cap stopped the search before every reachable state was explored. */
   truncated: boolean;
+  /** Why the search was truncated, when known (for example the time budget). */
+  truncatedReason?: string;
 };
 
 export type ReportInput = {
@@ -42,12 +44,14 @@ export type ReportInput = {
   operations: OperationRecord[];
   traps: Trap[];
   truncated: boolean;
+  truncatedReason?: string;
 };
 
 /** The warning line to print when the search was truncated, else null. */
 export function truncationWarning(report: Report): string | null {
   if (!report.truncated) return null;
-  return 'WARNING: state cap reached, search truncated; some states and operations were not checked';
+  const why = report.truncatedReason ?? 'state cap reached';
+  return `WARNING: ${why}, search truncated; some states and operations were not checked`;
 }
 
 export function buildReport(input: ReportInput): Report {
@@ -57,7 +61,7 @@ export function buildReport(input: ReportInput): Report {
   for (const op of input.operations) {
     if (op.scanSteps > worst) worst = op.scanSteps;
   }
-  return {
+  const report: Report = {
     target: input.target,
     mode: input.mode,
     dwellMs: input.dwellMs,
@@ -67,6 +71,8 @@ export function buildReport(input: ReportInput): Report {
     traps: input.traps,
     truncated: input.truncated,
   };
+  if (input.truncated && input.truncatedReason !== undefined) report.truncatedReason = input.truncatedReason;
+  return report;
 }
 
 // reports/<name>.json, where name is the HTML file name without ".html" or

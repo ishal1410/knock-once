@@ -126,6 +126,106 @@ describe('explorePage', () => {
     expect(c.prefix.length).toBeGreaterThan(0);
   });
 
+  it('does not retest an operation that already failed in an earlier state', async () => {
+    const calls: string[] = [];
+    const r = await explorePage<Op, string>({
+      async view(prefix) {
+        return { key: ids(prefix), ops: [op('go'), op('bad'), op('fine')] };
+      },
+      async test(prefix, o) {
+        calls.push(`${ids(prefix)}|${o.id}`);
+        if (o.id === 'bad') return { live: true, cls: 'FAIL-POINTER-ONLY', nextKey: null, detail: '' };
+        return { live: true, cls: 'PASS', nextKey: o.id === 'go' ? ids([...prefix, o]) : null, detail: '' };
+      },
+    });
+    expect(calls.filter((c) => c.endsWith('|bad'))).toEqual(['|bad']);
+    expect(calls.filter((c) => c.endsWith('|fine')).length).toBeGreaterThan(1);
+    expect(r.results.find((x) => x.op.id === 'bad')!.cls).toBe('FAIL-POINTER-ONLY');
+  });
+
+  it('stops when shouldStop turns true and marks untested operations', async () => {
+    let tests = 0;
+    const r = await explorePage<Op, string>({
+      async view(prefix) {
+        return { key: ids(prefix), ops: [op('a'), op('b'), op('c')] };
+      },
+      async test(prefix, o) {
+        tests++;
+        return { live: true, cls: 'PASS', nextKey: ids([...prefix, o]), detail: '' };
+      },
+      shouldStop: () => tests >= 2,
+    });
+    expect(tests).toBe(2);
+    expect(r.stopped).toBe(true);
+    expect(r.truncated).toBe(true);
+    const c = r.results.find((x) => x.op.id === 'c')!;
+    expect(c.cls).toBe('INCONCLUSIVE');
+    expect(c.reason).toBe('not tested: time budget ran out');
+  });
+
+  it('shouldStop true from the start still returns a result for the start state operations', async () => {
+    const r = await explorePage<Op, string>({
+      async view() {
+        return { key: 'root', ops: [op('a')] };
+      },
+      async test() {
+        return { live: true, cls: 'PASS', nextKey: null, detail: '' };
+      },
+      shouldStop: () => true,
+    });
+    expect(r.stopped).toBe(true);
+    expect(r.results.map((x) => x.reason)).toEqual(['not tested: time budget ran out']);
+  });
+
+  it('reports progress as state number, operation index and total', async () => {
+    const seen: string[] = [];
+    await explorePage<Op, string>({
+      async view(prefix) {
+        return { key: ids(prefix), ops: [op('a'), op('b')] };
+      },
+      async test(prefix, o) {
+        return { live: true, cls: 'PASS', nextKey: o.id === 'a' && prefix.length === 0 ? 'x' : null, detail: '' };
+      },
+      onProgress: (p) => seen.push(`${p.state}:${p.index}/${p.total}`),
+    });
+    expect(seen).toEqual(['1:1/2', '1:2/2', '2:1/2', '2:2/2']);
+  });
+
+  it('runs tests concurrently up to the limit and keeps results in operation order', async () => {
+    let running = 0;
+    let peak = 0;
+    const r = await explorePage<Op, string>({
+      async view() {
+        return { key: 's', ops: ['a', 'b', 'c', 'd', 'e'].map(op) };
+      },
+      async test(_p, o) {
+        running++;
+        peak = Math.max(peak, running);
+        await new Promise((res) => setTimeout(res, o.id === 'a' ? 20 : 1));
+        running--;
+        return { live: true, cls: 'PASS', nextKey: null, detail: '' };
+      },
+      concurrency: 3,
+    });
+    expect(peak).toBe(3);
+    expect(r.results.map((x) => x.op.id)).toEqual(['a', 'b', 'c', 'd', 'e']);
+  });
+
+  it('tests operations without a result yet before retesting ones that already passed', async () => {
+    const calls: string[] = [];
+    await explorePage<Op, string>({
+      async view(prefix) {
+        return { key: ids(prefix), ops: prefix.length === 0 ? [op('go'), op('old')] : [op('old'), op('go'), op('fresh')] };
+      },
+      async test(prefix, o) {
+        calls.push(`${ids(prefix)}|${o.id}`);
+        return { live: true, cls: 'PASS', nextKey: o.id === 'go' && prefix.length === 0 ? 'x' : null, detail: '' };
+      },
+      maxDepth: 1,
+    });
+    expect(calls.slice(2)).toEqual(['go|fresh', 'go|old', 'go|go']);
+  });
+
   it('does not re-explore a state reached twice', async () => {
     const views: string[] = [];
     await explorePage<Op, string>({
