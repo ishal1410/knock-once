@@ -139,7 +139,7 @@ Execution constraints for this task list:
   - Run `npx --no-install tsc` and resolve any type error before continuing
   - Ensure all tests pass, ask the user if questions arise.
 
-- [-] 13. Final verification and commit
+- [x] 13. Final verification and commit
   - Run `npm test` and confirm it exits 0 without launching a browser, including the new `kit/haunt-check/*.test.ts` files alongside the existing kit, jack, and rapping-table tests
   - Run `npm run build` if `dist/` is required for `apps/jack`, then run `npm run haunt-check -- fixtures/g1/kanban.html` and record its real exit code and the written `reports/kanban.json` contents, confirming the card drag operations are classified `FAIL-DRAG-ONLY`
   - Run `npm run haunt-check -- apps/jack` and record its real exit code and the written `reports/jack.json` contents
